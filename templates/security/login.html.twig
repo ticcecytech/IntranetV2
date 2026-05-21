@@ -1,0 +1,104 @@
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Intranet Cecyt</title>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <link href="https://fonts.googleapis.com/css?family=Work+Sans:300,400,500,600,700" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700" rel="stylesheet">
+    <script async src="https://www.googletagmanager.com/gtag/js?id=UA-119386393-1"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+
+        function gtag() {
+            dataLayer.push(arguments);
+        }
+
+        gtag('js', new Date());
+
+        gtag('config', 'UA-119386393-1');
+    </script>
+    <link rel="stylesheet" href="{{ asset('/public/vendors/styles/style.css') }}">
+</head>
+<body>
+<div class="login-wrap customscroll d-flex align-items-center flex-wrap justify-content-center pd-20">
+    <div class="login-box bg-white box-shadow pd-30 border-radius-5">
+        <img src="{{ asset('/public/vendors/images/icon-cecytech.png') }}" alt="login" class="login-img">
+        <h2 class="text-center mb-30">Login</h2>
+        <form method="post">
+            {% for flash_success in app.flashes('flash_success') %}
+                <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                    <strong>¡Enhorabuena!</strong> {{ flash_success }}
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+            {% endfor %}
+            {% if error %}
+                <div class="alert alert-danger">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
+            {% endif %}
+
+            {% if app.user %}
+                <center>
+                    <div class="mb-3">
+                        Tu ya accediste como {{ app.user.userIdentifier }}, <a href="{{ path('app_logout') }}">Salir</a>
+                        <a href="{{ path('app_dashboard') }}">Ir a dashboard</a>
+                    </div>
+                </center>
+            {% endif %}
+            <div class="input-group custom input-group-lg">
+                <input placeholder="Correo Electrónico" type="email" value="{{ last_username }}" name="email"
+                       id="inputEmail" class="form-control" autocomplete="email" required autofocus>
+                <div class="input-group-append custom">
+                    <span class="input-group-text"><i class="fa fa-user" aria-hidden="true"></i></span>
+                </div>
+            </div>
+            <div class="input-group custom input-group-lg">
+                <input placeholder="**********" type="password" name="password" id="inputPassword" class="form-control"
+                       autocomplete="current-password" required>
+                <div class="input-group-append custom">
+                    <span class="input-group-text"><i class="fa fa-lock" aria-hidden="true"></i></span>
+                </div>
+            </div>
+            <input type="hidden" name="_csrf_token"
+                   value="{{ csrf_token('authenticate') }}"
+            >
+            <div class="row">
+                <div class="col-sm-6">
+                    <div class="input-group">
+                        <!--
+                            use code for form submit
+                            <input class="btn btn-outline-primary btn-lg btn-block" type="submit" value="Sign In">
+                        -->
+                        <button class="btn btn-outline-primary btn-lg btn-block" type="submit">Ingresar</button>
+                    </div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="forgot-password padding-top-10"><a href="{{ path('app_forgot_password_request') }}">¿Olvidaste
+                            tu contraseña?</a></div>
+                </div>
+                <div class="text-center col-sm-12">
+                    <div class="padding-top-10">¿No tienes cuenta? <a href="{{ path('app_register') }}">Registrate</a></div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+</body>
+<script src="{{ asset('/public/vendors/scripts/script.js') }}"></script>
+
+</html>
+
+
+{#
+Uncomment this section and add a remember_me option below your firewall to activate remember me functionality.
+See https://symfony.com/doc/current/security/remember_me.html
+
+<div class="checkbox mb-3">
+    <label>
+        <input type="checkbox" name="_remember_me"> Remember me
+    </label>
+</div>
+#}
+

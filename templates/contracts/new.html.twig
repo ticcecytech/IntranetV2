@@ -1,0 +1,532 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+    <style>
+        #loader {
+            position: relative;
+            left: 65%;
+            top: 50%;
+            z-index: 1;
+            width: 80px;
+            height: 80px;
+            margin: -76px 0 0 -76px;
+            border: 16px solid #f3f3f3;
+            border-radius: 50%;
+            border-top: 16px solid #3498db;
+            -webkit-animation: spin 2s linear infinite;
+            animation: spin 2s linear infinite;
+        }
+
+        @-webkit-keyframes spin {
+            0% {
+                -webkit-transform: rotate(0deg);
+            }
+            100% {
+                -webkit-transform: rotate(360deg);
+            }
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .wrapper {
+            background: #fff;
+            padding: 25px;
+            width: 100%;
+            border-radius: 3px;
+            box-shadow: 0px 10px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .wrapper .item {
+            color: #fff;
+            display: flex;
+            margin-bottom: 8px;
+            padding: 2px 6px;
+            background: #00b0e8;
+            border-radius: 3px;
+            align-items: center;
+            justify-content: space-between;
+            border-style: solid;
+        }
+
+        .wrapper .item:last-child {
+            margin-bottom: 0px;
+        }
+
+        .wrapper .item .text {
+            color: black;
+            font-size: 16px;
+            font-weight: 400;
+        }
+
+        .wrapper .item .text strong {
+            font-size: 18px;
+            font-weight: 800;
+            color: black;
+        }
+
+        .wrapper .item i {
+            font-size: 18px;
+            cursor: pointer;
+            color: black;
+        }
+    </style>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.10.2/Sortable.min.js"></script>
+    <div class="pd-ltr-20 customscroll-10-p height-100-p xs-pd-20-10">
+        <div class="pd-20 bg-white border-radius-4 box-shadow mb-30">
+            <div class="clearfix">
+                <div class="pull-left">
+                    <h4 class="text-blue">Generar Contrato</h4>
+                    <nav aria-label="breadcrumb" role="navigation">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a href="{{ path('app_employee_index') }}">Empleados</a></li>
+                            <li class="breadcrumb-item active"
+                                aria-current="page">{{ action_label|default('Persona') }}</li>
+                            <li class="breadcrumb-item active" aria-current="page">{{ contractUser.Employee }}</li>
+                        </ol>
+                    </nav>
+                </div>
+            </div>
+            <div class="wizard-content">
+                <div id="divTimer" style="display: none">La página se recargará en <span id="time">00:05</span> segundos
+                </div>
+                <div id="success-contract-alert" style="display: none"
+                     class="alert alert-success alert-dismissible fade show" role="alert">
+                    <strong>¡Enhorabuena!</strong> Se ha generado el contrato satisfactoriamente. <a href="{{ path('app_contracts_index') }}" style="color: #0000ee"> Presione aquí
+                        para ver contratos</a>
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div id="error-contract-alert" style="display: none"
+                     class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <strong>¡Error!</strong> Ha ocurrido un error al generar el contrato.
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                {% for flash_alert in app.flashes('flash_alert') %}
+                    <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                        <strong>¡Advertencia!</strong> {{ flash_alert }}
+                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                {% endfor %}
+                <form class="tab-wizard wizard-circle wizard">
+                    <!-- Step 1 -->
+                    <h5>Tipo de contrato</h5>
+                    <section>
+                        <div class="row">
+                            <div class="col-md-6 col-sm-12">
+                                <div class="form-group">
+                                    <label for="contractSelect">Seleccione un contrato</label>
+                                    <select id="contractSelect" class="custom-select2 form-control"
+                                            name="contractSelect"
+                                            onchange="checkIfIsDeterminated(this.options[this.selectedIndex].accessKey)"
+                                            style="width: 100%; height: 38px;">
+                                        {% for contract in contracts %}
+                                            <option accesskey="{{ contract.type }}"
+                                                    value="{{ contract.id }}">{{ contract.Name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-3 col-sm-12">
+                                <label>Inicio</label>
+                                <input class='form-control' id='startContractDate' name='startContractDate' placeholder='Seleccione una fecha' type='date'>
+                            </div>
+                            <div class="col-md-3 col-sm-12">
+                                <div id="determinatedEndDate"></div>
+                            </div>
+                        </div>
+                        <br>
+                    </section>
+                    {% if contractUser.Employee.JobPosition.Type == 'Docente' %}
+                        <!-- Step 1.1 -->
+                        <h5>Plaza y horas</h5>
+                        <section>
+                            <div class="row">
+                                <div class="col-md-4 col-sm-12">
+                                    <div class="form-group">
+                                        <label for="teacherPositions">Seleccione una o varias plaza(s)</label>
+                                        <div class="clearfix mb-20">
+                                            <div class="pull-left" style="width: 85%">
+                                                <select id="teacherPositions" class="form-control"
+                                                        name="teacherPositions"
+                                                        style="height: 220px"
+                                                        data-style="btn-outline-secondary"
+                                                        multiple>
+                                                    {% for teacher_position in teacher_positions %}
+                                                        <option id="{{ teacher_position.id }}"
+                                                                value="{{ teacher_position.Name }}">{{ teacher_position.Name }}</option>
+                                                    {% endfor %}
+                                                </select>
+                                            </div>
+                                            <div class="pull-right">
+                                                <button type="button" class="btn btn-secondary"
+                                                        onclick="addSelectListTeacherPositions()"><i
+                                                            class="fa fa-arrow-right"></i></button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-8 col-sm-12">
+                                    <div id="hoursByTeacherContract"></div>
+                                </div>
+                            </div>
+                            <br>
+                        </section>
+
+                        <!-- Step 1.2 -->
+                        <h5>Campo Disciplinario</h5>
+                        <section>
+                            <div class="row">
+                                <div class="col-md-12 col-sm-12">
+                                    <label for="disciplinaryField">Seleccione un campo disciplinario</label>
+                                    <select style="width: 100%" id="disciplinaryField"
+                                            class="custom-select2 form-control" name="disciplinaryField">
+                                        {% for disciplinary_field in disciplinary_fields %}
+                                            <option value="{{ disciplinary_field.id }}">{{ disciplinary_field.Name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+                            <br>
+                        </section>
+                    {% endif %}
+                    <!-- Step 2 -->
+                    <h5>Firmantes</h5>
+                    <section>
+                        <div class="row">
+                            <div class="col-md-5 col-sm-12">
+                                <div class="form-group">
+                                    <label for="signersSelect">¿Quién Firmará?</label>
+                                    <div class="clearfix mb-20">
+                                        <div class="pull-left" style="width: 85%">
+                                            <select id="signersSelect" class="form-control"
+                                                    style="height: 300px"
+                                                    data-style="btn-outline-secondary"
+                                                    multiple>
+                                                {% for signer_category in signer_categories %}
+                                                    <optgroup label="{{ signer_category.Name }}">
+                                                        {% for user in signer_category.Users %}
+                                                            {% if user.Employee != null and user.Employee != '' %}
+                                                                <option id="{{ user.id }}"
+                                                                        value="{{ signer_category.Name }}">
+                                                                    {{ user.Employee }}
+                                                                </option>
+                                                            {% endif %}
+                                                        {% endfor %}
+                                                    </optgroup>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                        <div class="pull-right">
+                                            <button type="button" class="btn btn-secondary" onclick="addSelectList()"><i
+                                                        class="fa fa-arrow-right"></i></button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-7 col-sm-12">
+                                <div id="signersWrapper"></div>
+                            </div>
+                        </div>
+                    </section>
+                    <h5>Revisión</h5>
+                    <section>
+                        <div class="row">
+                            <div class="col-md-4 col-sm-12"></div>
+                            <div class="col-md-4 col-sm-12">
+                                <div id="loader"></div>
+                                <div class="da-card box-shadow">
+                                    <div class="da-card-photo">
+                                        <img src="{{ asset('/images/contract_references/contract.png') }}" alt="">
+                                        <div class="da-overlay">
+                                            <div class="da-social">
+                                                <ul class="clearfix">
+                                                    <li><a onclick="sendForm(true)"><i class="fa fa-eye"></i></a></li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="da-card-content">
+                                        <h5 class="weight-500 mb-10">Revisión de contrato</h5>
+                                        <p class="mb-0">De clic sobre el icono para revisar el contrato</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4 col-sm-12"></div>
+                        </div>
+                    </section>
+                    <br>
+                    <!-- success Popup html Start -->
+                    <div class="modal fade" id="success-modal" tabindex="-1" role="dialog"
+                         aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered" role="document">
+                            <div class="modal-content">
+                                <div class="modal-content">
+                                    <div class="modal-body text-center font-18">
+                                        <h4 class="padding-top-30 mb-30 weight-500">¿Seguro que desea agregar el
+                                            contrato?</h4>
+                                        <div class="padding-bottom-30 row" style="max-width: 170px; margin: 0 auto;">
+                                            <div class="col-6">
+                                                <button type="button"
+                                                        class="btn btn-secondary border-radius-100 btn-block confirmation-btn"
+                                                        data-dismiss="modal"><i class="fa fa-times"></i></button>
+                                                NO
+                                            </div>
+                                            <div class="col-6">
+                                                <button type="button" onclick="sendForm(false)"
+                                                        class="btn btn-primary border-radius-100 btn-block confirmation-btn"
+                                                        data-dismiss="modal"><i class="fa fa-check"></i></button>
+                                                SI
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- success Popup html End -->
+                </form>
+            </div>
+            <script>
+                var quantityHours;
+                var hourlyWage;
+                var checkChangeHourlyWage = false;
+                var listTeachersHours = [];
+
+                document.getElementById("loader").style.display = "none";
+
+                function setHourlyWage(hrWage) {
+                    this.hourlyWage = hrWage;
+                    this.checkChangeHourlyWage = true;
+                }
+
+                function setQuantityHours(qntHours) {
+                    this.quantityHours = qntHours;
+                }
+
+                function checkIfIsDeterminated(type) {
+                    if (type === "Tiempo Determinado") {
+                        contentEndDate = "<label>Fin</label>";
+                        contentEndDate += "<input class='form-control' id='endContractDate' name='endContractDate' placeholder='Seleccione una fecha' type='date'>";
+                        $('#determinatedEndDate').html(contentEndDate);
+                    } else {
+                        $("#determinatedStartDate").empty();
+                        $("#determinatedEndDate").empty();
+                    }
+                }
+
+                function addSelectListTeacherPositions() {
+                    var iterate = 0;
+                    var content = "<div class='table-responsive'>";
+                    content += "<table class='table table-striped'>";
+                    content += "<thead>";
+                    content += "<tr>";
+                    content += "<th scope='col'>Plaza</th>";
+                    content += "<th scope='col'>Hora</th>";
+                    content += "<th scope='col'>$ (H/S/M)</th>";
+                    content += "<th scope='col'>Ingrese cantidad de horas</th>";
+                    content += "</tr>"
+                    content += "</thead>"
+                    content += "<tbody>"
+                    for (let option of document.getElementById('teacherPositions').options) {
+                        if (option.selected) {
+                            content += "<tr>";
+                            content += "<td scope='row'>" + option.value + "</td>";
+                            {% for item in teacher_positions %} {# CAN USE LOCAL STORAGE FOR THIS AND SEND TO JS INDEPENDET OR WITH PHP SERVICES AND TWIG #}
+                                if (option.id === '{{ item.id }}') {
+                                    content += "<td>" + '{{ item.JobPosition.Name }}' + "</td>";
+                                    this.hourlyWage = '{{ item.JobPosition.Salary }}';
+                                    {#{% if item.EmployeeTeacherHourCategory.Type == 'Modificable' %}
+                                        content += "<td><input class='form-control' value='{{ item.EmployeeTeacherHourCategory.HourlyWage }}' type='number' onchange=addData('{{ item.id }}',this.value) onkeyup='setHourlyWage(this.value)'></td>";
+                                        content += "<td><input class='form-control' value='{{ item.JobPosition.Salary }}' type='number' onkeyup='setHourlyWage(this.value)'></td>";
+                                    {% else %}#}
+                                    content += "<td>" + '{{ item.JobPosition.Salary }}' + "</td>";
+                                    content += "<td><input class='form-control' placeholder='Cantidad de horas' type='number' onchange=addData('{{ item.id }}','{{ item.JobPosition.Salary }}') onkeyup='setQuantityHours(this.value)'></td>";
+                                }
+                            {% endfor %}
+                            content += "</tr>";
+                        }
+                        iterate++;
+                    }
+                    content += "</tbody>";
+                    content += "</table>";
+                    content += "</div>";
+                    $('#hoursByTeacherContract').html(content);
+                }
+
+                function pushListTeacherHoursArray(positionId, quantityHours, hourlyWage) {
+                    this.listTeachersHours.push({
+                        positionId: positionId,
+                        quantityHours: quantityHours,
+                        hourlyWage: hourlyWage
+                    });
+                }
+
+                function addData(positionId, hourlyWage) {
+                    if (this.listTeachersHours.length > 0) {
+                        var alreadyExists = false;
+                        for (let i = 0; i < this.listTeachersHours.length; i++) {
+                            if (this.listTeachersHours[i]['positionId'] === positionId ) {
+                                alreadyExists = true;
+                                break;
+                            }
+                        }
+                        if (alreadyExists) {
+                            for (let i = 0; i < this.listTeachersHours.length; i++) {
+                                if (this.listTeachersHours[i]['positionId'] === positionId ) {
+                                    this.listTeachersHours[i]['quantityHours'] = this.quantityHours;
+                                    checkChangeHourlyWage ? this.listTeachersHours[i]['hourlyWage'] = this.hourlyWage : this.listTeachersHours[i]['hourlyWage'] = hourlyWage;
+                                }
+                            }
+                        } else {
+                            checkChangeHourlyWage ? this.pushListTeacherHoursArray(positionId, this.quantityHours, this.hourlyWage) : this.pushListTeacherHoursArray(positionId, this.quantityHours, hourlyWage);
+                        }
+                    } else {
+                        checkChangeHourlyWage ? this.pushListTeacherHoursArray(positionId, this.quantityHours, this.hourlyWage) : this.pushListTeacherHoursArray(positionId, this.quantityHours, hourlyWage);
+                    }
+                    this.checkChangeHourlyWage = false;
+
+                }
+
+                function addSelectList() {
+                    var content = "<label>Acomode el orden de como se firmara el contrato</label>";
+                    content += "<ul id='signersList'>";
+                    content += "<div class='wrapper'>";
+                    content += "<li>";
+                    content += "<div class='item'>";
+                    content += "<span class='text'><strong>Empleado</strong><br><p>" + ('{{ contractUser.Employee }}') + "</p><h5 style='display: none'>" + ('{{ contractUser.id }}') + "</h5></span>";
+                    content += "<i class='fa fa-bars'></i>";
+                    content += "</div>";
+                    content += "</li>";
+                    for (var option of document.getElementById('signersSelect').options) {
+                        if (option.selected) {
+                            content += "<li>";
+                            content += "<div class='item'>";
+                            content += "<span class='text' style='text-overflow: ellipsis;'><strong>" + option.value + "</strong><br><p>" + option.innerHTML + "</p><h5 style='display: none'>" + option.id + "</h5></span>";
+                            content += "<i class='fa fa-bars'></i>";
+                            content += "</div>";
+                            content += "</li>";
+                        }
+                    }
+                    content += "</ul>";
+                    content += "</div>";
+                    $('#signersWrapper').html(content);
+                    const dragArea = document.querySelector(".wrapper");
+                    new Sortable(dragArea, {
+                        animation: 350
+                    });
+                }
+
+                function getListItems() {
+                    var result = [];
+                    const lis = document.getElementById('signersWrapper').getElementsByTagName('li');
+                    for (let i = 0; i <= lis.length - 1; i++) {
+                        var employee_name = lis[i].getElementsByTagName('p')[0].innerText;
+                        employee_name = employee_name.replace(/\s/g, '');
+                        //employee_name = employee_name.replace('-', '');
+                        result.push({
+                                id: Date.now().toString(36) + Math.random().toString(36).substr(2),
+                                signer_category_name: lis[i].getElementsByTagName('strong')[0].innerText,
+                                employee: employee_name,
+                                user_id: lis[i].getElementsByTagName('h5')[0].innerText,
+                                signed: false,
+                                signed_datetime: null,
+                                sign_turn: i
+                            }
+                        );
+                    }
+                    return result;
+                }
+
+                function sendForm(isForCheck) {
+                    document.getElementById("loader").style.display = "block";
+                    const getContractTypeId = document.getElementById("contractSelect");
+                    const getContractStartDate = document.getElementById("startContractDate");
+                    const getContractEndDate = document.getElementById("endContractDate");
+                    const getDisciplinaryField = document.getElementById("disciplinaryField");
+                    $.ajax({
+                        type: "POST",
+                        url: "{{ path('app_view_and_generate_employee_contract') }}",
+                        xhrFields: {
+                            responseType: 'blob'
+                        },
+                        data: {
+                            isForCheck: isForCheck,
+                            listTeachersArray: this.listTeachersHours,
+                            signersArray: getListItems(),
+                            contractTypeId: getContractTypeId ? getContractTypeId.value : null,
+                            contractStartDate: getContractStartDate ? getContractStartDate.value : null,
+                            contractEndDate: getContractEndDate ? getContractEndDate.value : null,
+                            disciplinaryFieldId: getDisciplinaryField ? getDisciplinaryField.value : null,
+                            userId: '{{ contractUser.id }}',
+                            employeeId: '{{ contractUser.Employee.id }}',
+                        },
+                    }).done(function (data) {
+                        if (data.status === 'bad') {
+                            document.getElementById("loader").style.display = "none";
+                            document.getElementById("error-contract-alert").style.display = "block";
+                        } else {
+                            console.log(data.result);
+                            document.getElementById("loader").style.display = "none";
+                            var a = document.createElement('a');
+                            var url = window.URL.createObjectURL(data);
+                            a.href = url;
+                            a.download = "";
+                            a.click();
+                            window.URL.revokeObjectURL(url);
+                            //window.location.href = window.location.hostname + '/intranet/employee';
+                            if (!isForCheck) {
+                                document.getElementById("success-contract-alert").style.display = "block";
+                                createTimer();
+                            }
+                        }
+                    }).fail(function (xhr, status, error) {
+                        document.getElementById("loader").style.display = "none";
+                        document.getElementById("error-contract-alert").style.display = "block";
+                        const err = eval("(" + xhr.responseText + ")");
+                        console.log(err.Message);
+                    });
+                }
+
+                function startTimer(duration, display) {
+                    var timer = duration, minutes, seconds;
+                    setInterval(function () {
+                        minutes = parseInt(timer / 60, 10);
+                        seconds = parseInt(timer % 60, 10);
+
+                        minutes = minutes < 10 ? "0" + minutes : minutes;
+                        seconds = seconds < 10 ? "0" + seconds : seconds;
+
+                        display.textContent = minutes + ":" + seconds;
+
+                        if (--timer < 0) {
+                            timer = duration;
+                            window.location.href = window.location.origin + '/intranet/employee';
+                        }
+                    }, 1000);
+                }
+
+                function createTimer() {
+                    document.getElementById("divTimer").style.display = "block";
+                    var seconds = 5,
+                        display = document.querySelector('#time');
+                    startTimer(seconds, display);
+                }
+
+            </script>
+        </div>
+    </div>
+
+{% endblock %}

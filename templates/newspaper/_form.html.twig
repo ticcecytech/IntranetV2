@@ -1,0 +1,779 @@
+<link rel="stylesheet" href="{{ asset('/text-editor/docs/res/style.css') }}"/>
+<link rel="stylesheet" type="text/css" href="{{ asset('/src/plugins/dropzone/src/dropzone.css') }}">
+<link rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css">
+<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.0/css/bootstrap.min.css">
+<script src="https://code.jquery.com/jquery-1.11.1.min.js"></script>
+<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.0/js/bootstrap.min.js"></script>
+<style>
+    .loader {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        z-index: 10;
+        width: 160px;
+        height: 100px;
+        margin-left: -80px;
+        margin-top: -50px;
+        border-radius: 5px;
+        background: #1e3f57;
+        animation: dot1_ 3s cubic-bezier(0.55, 0.3, 0.24, 0.99) infinite;
+    }
+
+    .loader:nth-child(2) {
+        z-index: 11;
+        width: 150px;
+        height: 90px;
+        margin-top: -45px;
+        margin-left: -75px;
+        border-radius: 3px;
+        background: #3c517d;
+        animation-name: dot2_;
+    }
+
+    .loader:nth-child(3) {
+        z-index: 12;
+        width: 40px;
+        height: 20px;
+        margin-top: 50px;
+        margin-left: -20px;
+        border-radius: 0 0 5px 5px;
+        background: #6bb2cd;
+        animation-name: dot3_;
+    }
+
+    @keyframes dot1_ {
+        3%, 97% {
+            width: 160px;
+            height: 100px;
+            margin-top: -50px;
+            margin-left: -80px;
+        }
+
+        30%, 36% {
+            width: 80px;
+            height: 120px;
+            margin-top: -60px;
+            margin-left: -40px;
+        }
+
+        63%, 69% {
+            width: 40px;
+            height: 80px;
+            margin-top: -40px;
+            margin-left: -20px;
+        }
+    }
+
+    @keyframes dot2_ {
+        3%, 97% {
+            height: 90px;
+            width: 150px;
+            margin-left: -75px;
+            margin-top: -45px;
+        }
+
+        30%, 36% {
+            width: 70px;
+            height: 96px;
+            margin-left: -35px;
+            margin-top: -48px;
+        }
+
+        63%, 69% {
+            width: 32px;
+            height: 60px;
+            margin-left: -16px;
+            margin-top: -30px;
+        }
+    }
+
+    @keyframes dot3_ {
+        3%, 97% {
+            height: 20px;
+            width: 40px;
+            margin-left: -20px;
+            margin-top: 50px;
+        }
+
+        30%, 36% {
+            width: 8px;
+            height: 8px;
+            margin-left: -5px;
+            margin-top: 49px;
+            border-radius: 8px;
+        }
+
+        63%, 69% {
+            width: 16px;
+            height: 4px;
+            margin-left: -8px;
+            margin-top: -37px;
+            border-radius: 10px;
+        }
+    }
+
+    .wizard {
+        margin: 0px auto;
+
+        padding: 0px;
+        border-radius: 0px;
+    }
+
+    .wizard .nav-tabs {
+        position: relative;
+        margin: 2px auto;
+        margin-bottom: 0;
+        border-bottom-color: #e0e0e0;
+    }
+
+    .wizard > div.wizard-inner {
+        position: relative;
+    }
+
+    .connecting-line {
+        height: 2px;
+        background: #e0e0e0;
+        position: absolute;
+        width: 80%;
+        margin: 0 auto;
+        left: 0;
+        right: 0;
+        top: 50%;
+        z-index: 1;
+    }
+
+    .wizard .nav-tabs > li.active > a,
+    .wizard .nav-tabs > li.active > a:hover,
+    .wizard .nav-tabs > li.active > a:focus {
+        color: #555555;
+        cursor: default;
+        border: 0;
+        border-bottom-color: transparent;
+    }
+
+    span.round-tab {
+        width: 70px;
+        height: 70px;
+        line-height: 70px;
+        display: inline-block;
+        border-radius: 100px;
+        background: #fff;
+        border: 2px solid #e0e0e0;
+        z-index: 2;
+        position: absolute;
+        left: 0;
+        text-align: center;
+        font-size: 25px;
+    }
+
+    span.round-tab i {
+        color: #555555;
+    }
+
+    .wizard li.active span.round-tab {
+        background: #fff;
+        border: 2px solid #5bc0de;
+    }
+
+    .wizard li.active span.round-tab i {
+        color: #5bc0de;
+    }
+
+    span.round-tab:hover {
+        color: #333;
+        border: 2px solid #333;
+    }
+
+    .wizard .nav-tabs > li {
+        width: 25%;
+    }
+
+    .wizard li:after {
+        content: " ";
+        position: absolute;
+        left: 46%;
+        opacity: 0;
+        margin: 0 auto;
+        bottom: 0px;
+        border: 5px solid transparent;
+        border-bottom-color: #5bc0de;
+        transition: 0.1s ease-in-out;
+    }
+
+    .wizard li.active:after {
+        content: " ";
+        position: absolute;
+        left: 46%;
+        opacity: 1;
+        margin: 0 auto;
+        bottom: 0px;
+        border: 10px solid transparent;
+        border-bottom-color: #5bc0de;
+    }
+
+    .wizard .nav-tabs > li a {
+        width: 70px;
+        height: 70px;
+        margin: 20px auto;
+        border-radius: 100%;
+        padding: 0;
+    }
+
+    .wizard .nav-tabs > li a:hover {
+        background: transparent;
+    }
+
+    .wizard .tab-pane {
+        position: relative;
+        padding-top: 50px;
+    }
+
+    .wizard h3 {
+        margin-top: 0;
+    }
+
+    @media (max-width: 585px) {
+        .wizard {
+            width: 90%;
+            height: auto !important;
+        }
+
+        span.round-tab {
+            font-size: 16px;
+            width: 50px;
+            height: 50px;
+            line-height: 50px;
+        }
+
+        .wizard .nav-tabs > li a {
+            width: 50px;
+            height: 50px;
+            line-height: 50px;
+        }
+
+        .wizard li.active:after {
+            content: " ";
+            position: absolute;
+            left: 35%;
+        }
+    }
+</style>
+<div class="pd-ltr-20 customscroll-10-p height-100-p xs-pd-20-10">
+    <div class="pd-20 bg-white border-radius-4 box-shadow mb-30">
+        <div class="clearfix">
+            <div class="pull-left">
+                <h4 class="text-blue">Publiaciones</h4>
+                <nav aria-label="breadcrumb" role="navigation">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{{ path('app_newspaper_index') }}">Publiaciones</a></li>
+                        <li class="breadcrumb-item active"
+                            aria-current="page">{{ action_label|default('Agregar') }}</li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+        {% for flash_alert in app.flashes('flash_alert') %}
+            <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                <strong>¡Advertencia!</strong> {{ flash_alert }}
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+        {% endfor %}
+        <section>
+            <div class="wizard">
+                <div class="wizard-inner">
+                    <div class="connecting-line"></div>
+                    <ul class="nav nav-tabs" role="tablist">
+                        <li role="presentation" class="active">
+                            <a href="#step1" data-toggle="tab" aria-controls="step1" role="tab" title="Paso 1">
+                                <span class="round-tab">
+                                    <i class="glyphicon glyphicon-folder-open"></i>
+                                </span>
+                            </a>
+                        </li>
+                        <li role="presentation" class="disabled">
+                            <a href="#step2" data-toggle="tab" aria-controls="step2" role="tab" title="Paso 2">
+                                <span class="round-tab">
+                                    <i class="glyphicon glyphicon-pencil"></i>
+                                </span>
+                            </a>
+                        </li>
+                        <li role="presentation" class="disabled">
+                            <a href="#step3" data-toggle="tab" aria-controls="step3" role="tab" title="Paso 3">
+                                <span class="round-tab">
+                                    <i class="glyphicon glyphicon-picture"></i>
+                                </span>
+                            </a>
+                        </li>
+                        <li role="presentation" class="disabled">
+                            <a href="#complete" data-toggle="tab" aria-controls="complete" role="tab" title="Revisión">
+                                <span class="round-tab">
+                                    <i class="glyphicon glyphicon-ok"></i>
+                                </span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                <div class="tab-content">
+                    <div class="tab-pane active" role="tabpanel" id="step1">
+                        <div class="row">
+
+                            <div class="col-md-4 col-sm-12">
+                                <div class="form-group">
+                                    <label for="title">Titulo <span id="titleAsterisk"
+                                                                    style="color: red">*</span></label>
+                                    <input id="title" name="title" class="w3-input w3-border"
+                                           oninput="checkForm()"/>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4 col-sm-12">
+                                <div class="form-group">
+                                    <label for="type">Tipo <span id="typeAsterisk" style="color: green">*</span></label>
+                                    <select id="type" class="w3-input w3-border" name="type">
+                                        <option value="Noticia">Noticia</option>
+                                        <option value="Convocatoria">Convocatoria</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4 col-sm-12">
+                                <div class="form-group">
+                                    <label for="mainimage">Imagen Principal <span id="mainImageAsterisk"
+                                                                                  style="color: red">*</span></label>
+                                    <input onchange="checkForm()" id="mainimage" name="mainimage" type="file"
+                                           accept="image/*"
+                                           class="w3-input w3-border"/>
+                                </div>
+                            </div>
+
+                            <div class="col-md-2 col-sm-12">
+                                <label for="labels">Etiqueta (Hashtag)</label>
+                                <div class="form-group">
+                                    <input id="labels" name=labelstitle" class="w3-input w3-border" type="text"
+                                           data-role="tagsinput" value="#"/>
+                                </div>
+                            </div>
+
+                            <div class="col-md-2 col-sm-12">
+                                <div class="form-group">
+                                    <label for="active">Activo</label>
+                                    <center>
+                                        <div class="checkbox mb-3">
+                                            <label>
+                                                <input id="active" name="active" type="checkbox"/>
+                                            </label>
+                                        </div>
+                                    </center>
+                                </div>
+                            </div>
+
+                            <div class="col-md-2 col-sm-12">
+                                <div class="form-group">
+                                    <label for="banner">Banner</label>
+                                    <center>
+                                        <div class="checkbox mb-3">
+                                            <label>
+                                                <input id="banner" name="banner" type="checkbox"/>
+                                            </label>
+                                        </div>
+                                    </center>
+                                </div>
+                            </div>
+
+                            <div class="col-md-2 col-sm-12">
+                                <div class="form-group">
+                                    <label for="expiration">Expira</label>
+                                    <center>
+                                        <div class="checkbox mb-3">
+                                            <label>
+                                                <input id="expiration" name="expiration" type="checkbox"
+                                                       onchange="expirationDate()"/>
+                                            </label>
+                                        </div>
+                                    </center>
+                                </div>
+                            </div>
+
+                            <div class="col-md-2 col-sm-12" style="display: none"
+                                 id="newspaper_ExpirationStartDate_div">
+                                <div class="form-group">
+                                    <label for="startDate">Inicio</label>
+                                    <input id="startDate" name="startDate" type="date" class="w3-input w3-border"/>
+                                </div>
+                            </div>
+
+                            <div class="col-md-2 col-sm-12" style="display: none"
+                                 id="newspaper_ExpirationEndDate_div">
+                                <div class="form-group">
+                                    <label for="endDate">Fin</label>
+                                    <input id="endDate" name="endDate" type="date" class="w3-input w3-border"/>
+                                </div>
+                            </div>
+                        </div>
+                        <ul class="list-inline pull-right">
+                            <li>
+                                <button id="btnContinue" type="button" class="btn btn-primary next-step" disabled>
+                                    Continuar
+                                </button>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="tab-pane" role="tabpanel" id="step2">
+                        <div class="row">
+                            <div class="col-md-12 col-sm-12">
+                                <div class="form-group">
+                                    <div class="hs-docs-content-divider">
+                                        <link rel="stylesheet"
+                                              href="{{ asset('/text-editor/docs/richtexteditor/rte_theme_default.css') }}"/>
+                                        <script type="text/javascript"
+                                                src="{{ asset('/text-editor/docs/richtexteditor/rte.js') }}"></script>
+                                        <script>RTE_DefaultConfig.url_base = '/text-editor/docs/richtexteditor/'</script>
+                                        <script type="text/javascript"
+                                                src="{{ asset('/text-editor/docs/richtexteditor/plugins/all_plugins.js') }}"></script>
+                                        <label for="div_editor1">Contenido <span id="contentAsterisk"
+                                                                                 style="color: red">*</span></label>
+                                        {% if edit %}
+                                            <input value="{{ newspaper.Content }}" id="div_editor1" name="div_editor1"
+                                                   style="width: 100%">
+                                        {% else %}
+                                            <input id="div_editor1" name="div_editor1" style="width: 100%">
+                                        {% endif %}
+                                        <script>
+                                            var editor1 = new RichTextEditor("#div_editor1", {maxHTMLLength: 15000});
+                                            editor1.attachEvent("change", function () {
+                                                var textCount = editor1.getPlainText().trim().length;
+                                                if (textCount > 3) {
+                                                    document.getElementById("btnContinueAndSave").disabled = false;
+                                                    document.getElementById("contentAsterisk").style.color = "green";
+                                                } else {
+                                                    document.getElementById("btnContinueAndSave").disabled = true;
+                                                    document.getElementById("contentAsterisk").style.color = "red";
+                                                }
+                                            });
+                                        </script>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <ul class="list-inline pull-right">
+                            <li>
+                                <button type="button" class="btn btn-default prev-step">Anterior</button>
+                            </li>
+                            <li>
+                                <button id="btnContinueAndSave" type="button" class="btn btn-primary next-step"
+                                        disabled>Guardar y continuar
+                                </button>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="tab-pane" role="tabpanel" id="step3">
+                        <div class="row">
+                            <div class="col-md-12 col-sm-12">
+                                <div class="form-group">
+                                    <h3>Suba sus imagenes</h3>
+                                    <button class="btn btn-info" onclick="resetDropzone()"><i class="fa fa-refresh"></i>
+                                    </button>
+                                    {# <strong>Nota: </strong> Todas las imágenes serán reajustadas a 300px(w) x 175px(h)
+                                    <br> #}
+                                    <div class="dropzone" action="#" id="my-awesome-dropzone">
+                                        <div class="fallback">
+                                            <input id="images" name="images" type="file"/>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <ul class="list-inline pull-right">
+                            <!--li>
+                                <button type="button" class="btn btn-default prev-step">Previous</button>
+                            </li-->
+                            <li>
+                                <button type="button" class="btn btn-default next-step" onclick="sendForm()">Omitir
+                                </button>
+                            </li>
+                            <li>
+                                <button type="button" class="btn btn-primary btn-info-full next-step"
+                                        onclick="sendForm()">Guardar y
+                                    Continuar
+                                </button>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="tab-pane" role="tabpanel" id="complete">
+                        <h3 id="uploadingMessage">Subiendo su publicación</h3>
+                        <div class="progress" id="progress-bar-div">
+                            <div id="progress-bar"
+                                 class="progress-bar bg-info progress-bar-striped progress-bar-animated"
+                                 role="progressbar" aria-valuenow="10" aria-valuemin="0" aria-valuemax="100">10%
+                            </div>
+                        </div>
+                        {% for flash_success in app.flashes('flash_success') %}
+                            <div id="message-success" class="alert alert-success alert-dismissible fade show"
+                                 role="alert">
+                                <strong>¡Enhorabuena!</strong> {{ flash_success }}
+                                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                        {% endfor %}
+                        {% for flash_error in app.flashes('flash_error') %}
+                            <div id="message-error" class="alert alert-danger alert-dismissible fade show" role="alert">
+                                <strong>¡Error!</strong> {{ flash_error }}
+                                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                        {% endfor %}
+                        <center>
+                            <div id="divTimer" style="display: none"><h3>Debido a que todo salió satisfacotriamente la
+                                    página se rediccionará en <span id="time">00:10</span> segundos </h3>
+                            </div>
+                            <br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br><br>
+                            <div id="loaderSuccess" style="display: none">
+                                <div class="loader"></div>
+                                <div class="loader"></div>
+                                <div class="loader"></div>
+                            </div>
+
+                        </center>
+                    </div>
+                    <div class="clearfix"></div>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+<script>
+    $(document).ready(function () {
+        //Initialize tooltips
+        $(".nav-tabs > li a[title]").tooltip();
+        //Wizard
+        $('a[data-toggle="tab"]').on("show.bs.tab", function (e) {
+            var $target = $(e.target);
+            if ($target.parent().hasClass("disabled")) {
+                return false;
+            }
+        });
+        $(".next-step").click(function (e) {
+            var $active = $(".wizard .nav-tabs li.active");
+            $active.next().removeClass("disabled");
+            nextTab($active);
+        });
+        $(".prev-step").click(function (e) {
+            var $active = $(".wizard .nav-tabs li.active");
+            prevTab($active);
+        });
+    });
+
+    function nextTab(elem) {
+        $(elem).next().find('a[data-toggle="tab"]').click();
+    }
+
+    function prevTab(elem) {
+        $(elem).prev().find('a[data-toggle="tab"]').click();
+    }
+</script>
+<script>
+    function expirationDate() {
+        if (document.getElementById('expiration').checked) {
+            document.getElementById("newspaper_ExpirationStartDate_div").style.display = "block";
+            document.getElementById("newspaper_ExpirationEndDate_div").style.display = "block";
+        } else {
+            document.getElementById("newspaper_ExpirationStartDate_div").style.display = "none";
+            document.getElementById("newspaper_ExpirationEndDate_div").style.display = "none";
+        }
+    }
+</script>
+<script src="{{ asset('/text-editor/docs/res/patch.js') }}"></script>
+<script src="{{ asset('/src/plugins/dropzone/src/dropzone.js') }}"></script>
+<script>
+    var jsonImages = [];
+    var mainImg;
+
+    function move() {
+
+        i = 1;
+        var elem = document.getElementById("progress-bar");
+        var width = 10;
+        var id = setInterval(frame, 10);
+
+        function frame() {
+            if (width >= 100) {
+                clearInterval(id);
+                i = 0;
+            } else {
+                width++;
+                elem.style.width = width + "%";
+                elem.innerHTML = width + "%";
+            }
+        }
+
+    }
+
+    function checkForm() {
+        var titleText = document.getElementById("title").value;
+        var mainImage = document.getElementById("mainimage").value;
+        (titleText.length > 3) ? document.getElementById("titleAsterisk").style.color = "green" : document.getElementById("titleAsterisk").style.color = "red";
+        (mainImage) ? document.getElementById("mainImageAsterisk").style.color = "green" : document.getElementById("mainImageAsterisk").style.color = "red";
+        (mainImage && titleText.length > 3) ? document.getElementById("btnContinue").disabled = false : document.getElementById("btnContinue").disabled = true;
+        const mnImg = document.querySelector('#mainimage').files[0];
+        toBase64(mnImg).then(function (result) {
+            mainImg = JSON.stringify(result);
+        });
+    }
+
+    Dropzone.autoDiscover = false;
+    var dropZone = $(".dropzone").dropzone({
+        dictDefaultMessage: "Suba las imágenes (máx. 15)",
+        addRemoveLinks: false,
+        url: '{{ path('app_newspaper_add_images') }}',
+        paramName: 'file',
+        //autoProcessQueue: false,
+        uploadMultiple: true,
+        maxFiles: 15,
+        parallelUploads: 15,
+        dictMaxFilesExceeded: 'Solo se pueden subir 15 imagenes',
+        acceptedFiles: 'image/*',
+        maxFilesize: 3000,  // in Mb
+        /*thumbnailWidth: 350,
+        thumbnailHeight: 175,
+        resizeWidth: 350,
+        resizeHeight: 175,*/
+        init: function () {
+            this.on("maxfilesexceeded", function (file) {
+                this.removeFile(file);
+            });
+            this.on("removedfile", function (file) {
+                jsonImages.forEach(function (item, index, object) {
+                    if (item.name === file.name) {
+                        object.splice(index, 1);
+                    }
+                });
+            });
+            this.on("sending", function (file, xhr, formData) {
+                // send additional data with the file as POST data if needed.
+                // formData.append("key", "value");
+
+            });
+            this.on("success", function (file, response) {
+                //if (response.uploaded)
+
+            });
+            this.on("complete", function (file) {
+                /* if (this.getUploadingFiles().length === 0 && this.getQueuedFiles().length === 0) {
+                     jsonImages.push({
+                         name: file.name,
+                         image: file.dataURL,
+                     });
+                 }*/
+            });
+            this.on('drop', function () {
+
+            });
+        },
+        removedfile: function (file) {
+            var name = file.name;
+            var _ref;
+            return (_ref = file.previewElement) != null ? _ref.parentNode.removeChild(file.previewElement) : void 0;
+        },
+        successmultiple: function (data, response) {
+            jsonImages = response;
+            document.getElementById("my-awesome-dropzone").style.pointerEvents = "none";
+            document.getElementById("my-awesome-dropzone").style.cursor = "default";
+            document.getElementById("my-awesome-dropzone").style.borderColor = "#FF2700";
+        }
+    });
+
+    function resetDropzone() {
+        dropZone.empty();
+        document.getElementById("my-awesome-dropzone").style.pointerEvents = "all";
+        document.getElementById("my-awesome-dropzone").style.cursor = "pointer";
+        document.getElementById("my-awesome-dropzone").style.borderColor = "#5bc0de";
+    }
+
+
+    const toBase64 = file => new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = error => reject(error);
+    });
+
+    function sendForm() {
+        const title = document.getElementById("title");
+        const type = document.getElementById("type");
+        const mainImage = mainImg;
+        const label = document.getElementById("labels");
+        const active = document.getElementById("active");
+        const banner = document.getElementById("banner");
+        const expiration = document.getElementById("expiration");
+        const startDate = document.getElementById("startDate");
+        const endDate = document.getElementById("endDate");
+        const content = document.getElementById("div_editor1");
+        var images = JSON.stringify(jsonImages);
+        var formData = new FormData();
+        formData.append('title', title ? title.value : null);
+        formData.append('type', type ? type.value : null);
+        formData.append('mainImage', mainImage ? mainImage : null);
+        formData.append('label', label ? label.value : null);
+        formData.append('active', active.checked);
+        formData.append('banner', banner.checked);
+        formData.append('expiration', expiration.checked);
+        formData.append('startDate', startDate ? startDate.value : null);
+        formData.append('endDate', endDate ? endDate.value : null);
+        formData.append('content', content ? content.value : null);
+        formData.append('images', images ? images : null);
+        move();
+
+        $.ajax({
+            type: "POST",
+            url: "{{ path('app_newspaper_new') }}",
+            data: formData,
+            processData: false,
+            contentType: false,
+        }).done(function (data) {
+            document.getElementById("uploadingMessage").style.display = "none";
+            document.getElementById("progress-bar-div").style.display = "none";
+            if (data.result === 'Ok') {
+                document.getElementById("loaderSuccess").style.display = "block";
+                createTimer();
+            }
+        }).fail(function (xhr, status, error) {
+            //document.getElementById("message-success").style.display = "none";
+            document.getElementById("progress-bar-div").style.display = "none";
+            console.log(xhr.responseText);
+            alert("Ha ocurrido un error al insertar la publicación.");
+        });
+    }
+
+    function startTimer(duration, display) {
+        var timer = duration, minutes, seconds;
+        setInterval(function () {
+            minutes = parseInt(timer / 60, 10);
+            seconds = parseInt(timer % 60, 10);
+
+            minutes = minutes < 10 ? "0" + minutes : minutes;
+            seconds = seconds < 10 ? "0" + seconds : seconds;
+
+            display.textContent = minutes + ":" + seconds;
+
+            if (--timer < 0) {
+                timer = duration;
+                window.location.href = window.location.origin + '/intranet/newspaper/';
+            }
+        }, 1000);
+    }
+
+    function createTimer() {
+        document.getElementById("divTimer").style.display = "block";
+        var seconds = 10,
+            display = document.querySelector('#time');
+        startTimer(seconds, display);
+    }
+
+</script>
+
+

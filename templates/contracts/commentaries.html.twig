@@ -1,0 +1,10 @@
+{% for item in commentaries %}
+    <li>
+        <div class="date">{{ item.PostDate ? item.PostDate|date('Y-m-d') : '' }}</div>
+        <div class="task-name"><strong>{{ item.User }}</strong></div>
+        <p>{{ item.Content }}</p>
+        <div class="task-time">{{ item.PostDate ? item.PostDate|date('H:i') : '' }}</div>
+    </li>
+{% else %}
+    <p>Sin comentatios</p>
+{% endfor %}

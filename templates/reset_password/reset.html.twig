@@ -1,0 +1,48 @@
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Intranet Cecyt</title>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <link href="https://fonts.googleapis.com/css?family=Work+Sans:300,400,500,600,700" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700" rel="stylesheet">
+    <script async src="https://www.googletagmanager.com/gtag/js?id=UA-119386393-1"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+
+        function gtag() {
+            dataLayer.push(arguments);
+        }
+
+        gtag('js', new Date());
+
+        gtag('config', 'UA-119386393-1');
+    </script>
+    <link rel="stylesheet" href="{{ asset('/public/vendors/styles/style.css') }}">
+</head>
+<body>
+<div class="login-wrap customscroll d-flex align-items-center flex-wrap justify-content-center pd-20">
+    <div class="login-box bg-white box-shadow pd-30 border-radius-5">
+        <img src="{{ asset('/public/vendors/images/login-img.png') }}" alt="login" class="login-img">
+        <h2 class="text-center mb-30">Restaurar contraseña</h2>
+        {{ form_start(resetForm) }}
+        <p>Ingrese su nueva contraseña</p>
+        <div class="input-group custom input-group-lg">
+            {{ form_label(resetForm.plainPassword.first, 'Contraseña', { 'attr': {'class': 'form-control'} }) }}
+            {{ form_widget(resetForm.plainPassword.first, { 'attr': {'class': 'form-control'} }) }}
+        </div>
+        <div class="input-group custom input-group-lg">
+            {{ form_label(resetForm.plainPassword.second, 'Confirmar Contraseña', { 'attr': {'class': 'form-control'} }) }}
+            {{ form_widget(resetForm.plainPassword.second, { 'attr': {'class': 'form-control'} }) }}
+        </div>
+        <button class="btn btn-primary btn-lg btn-block">Restaurar</button>
+        {{ form_end(resetForm) }}
+    </div>
+</div>
+
+</body>
+<script src="{{ asset('/public/vendors/scripts/script.js') }}"></script>
+
+</html>
+
+

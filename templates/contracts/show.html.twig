@@ -1,0 +1,46 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Contracts{% endblock %}
+
+{% block body %}
+    <h1>Contracts</h1>
+
+    <table class="table">
+        <tbody>
+            <tr>
+                <th>Id</th>
+                <td>{{ contract.id }}</td>
+            </tr>
+            <tr>
+                <th>StartDate</th>
+                <td>{{ contract.StartDate ? contract.StartDate|date('Y-m-d H:i:s') : '' }}</td>
+            </tr>
+            <tr>
+                <th>EndDate</th>
+                <td>{{ contract.EndDate ? contract.EndDate|date('Y-m-d H:i:s') : '' }}</td>
+            </tr>
+            <tr>
+                <th>Signers</th>
+                <td>{{ contract.Signers ? contract.Signers|join(', ') : '' }}</td>
+            </tr>
+            <tr>
+                <th>Status</th>
+                <td>{{ contract.Status }}</td>
+            </tr>
+            <tr>
+                <th>Active</th>
+                <td>{{ contract.Active ? 'Yes' : 'No' }}</td>
+            </tr>
+            <tr>
+                <th>IsProcessed</th>
+                <td>{{ contract.isProcessed ? 'Yes' : 'No' }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <a href="{{ path('app_contracts_index') }}">back to list</a>
+
+    <a href="{{ path('app_contracts_edit', {'id': contract.id}) }}">edit</a>
+
+    {{ include('contracts/_delete_form.html.twig') }}
+{% endblock %}

@@ -1,0 +1,167 @@
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Intranet Cecyt</title>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <link href="https://fonts.googleapis.com/css?family=Work+Sans:300,400,500,600,700" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700" rel="stylesheet">
+    <script async src="https://www.googletagmanager.com/gtag/js?id=UA-119386393-1"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+
+        function gtag() {
+            dataLayer.push(arguments);
+        }
+
+        gtag('js', new Date());
+
+        gtag('config', 'UA-119386393-1');
+    </script>
+    <link rel="stylesheet" href="{{ asset('/public/vendors/styles/style.css') }}">
+</head>
+<body>
+<div class="login-wrap customscroll d-flex align-items-center flex-wrap justify-content-center pd-20">
+    <div class="login-box bg-white box-shadow pd-30 border-radius-5">
+        <img src="{{ asset('/public/vendors/images/icon-cecytech.png') }}" alt="login" class="login-img">
+        <h2 class="text-center mb-30">Registro</h2>
+        {{ form_start(registrationForm) }}
+
+            {% for flash_error in app.flashes('verify_email_error') %}
+                <div class="alert alert-danger" role="alert">{{ flash_error }}</div>
+            {% endfor %}
+            {% if form_errors(registrationForm.email) %}
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <strong>¡Error!</strong> {{ form_errors(registrationForm.email) }}
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+            {% endif %}
+            <div class="col-md-12 col-sm-12 col-xs-12 form-group">
+                {{ form_label(registrationForm.email, 'Correo Electrónico Institucional', { 'attr': {'class': 'form-control'} }) }}
+                <span class="fa fa-info-circle" style="color: #1c7430" data-toggle="modal" data-target="#tag-modal"></span>
+                {{ form_widget(registrationForm.email, { 'attr': {'class': 'form-control', 'onchange': 'checkEmail(this.value)'} }) }}
+                <div id="info-div" class="text-center" style="display: none">
+                    <a href="#" data-toggle="modal" data-target="#info-modal" style="color: #00b0e8">Ver Información</a>
+                </div>
+            </div>
+            <div class="col-md-12 col-sm-12 col-xs-12 form-group">
+                {{ form_label(registrationForm.plainPassword.first, 'Contraseña', { 'attr': {'class': 'form-control'} }) }}
+                {{ form_widget(registrationForm.plainPassword.first, { 'attr': {'class': 'form-control'} }) }}
+            </div>
+            <div class="col-md-12 col-sm-12 col-xs-12 form-group">
+                {{ form_label(registrationForm.plainPassword.second, 'Confirme su contraseña', { 'attr': {'class': 'form-control'} }) }}
+                {{ form_widget(registrationForm.plainPassword.second, { 'attr': {'class': 'form-control'} }) }}
+            </div>
+            <div class="col-md-12 col-sm-12 col-xs-12 form-group" style="display: none">
+                {{ form_label(registrationForm.isAgree, 'Conformidad', { 'attr': {'class': 'form-control'} }) }}
+                {{ form_widget(registrationForm.isAgree, { 'attr': {'class': 'form-control'} }) }}
+            </div>
+            <div class="col-md-12 col-sm-12 col-xs-12 form-group" style="display: none">
+                {{ form_label(registrationForm.isEmployee, 'Empleado', { 'attr': {'class': 'form-control'} }) }}
+                {{ form_widget(registrationForm.isEmployee, { 'attr': {'class': 'form-control'} }) }}
+            </div>
+            <div class="col-md-12 col-sm-12 col-xs-12 form-group text-center" style="display: none">
+                {{ form_label(registrationForm.agreeTerms, 'Acepto recibir correo', { 'attr': {'class': 'form-control'} }) }}
+                <div class="checkbox mb-3">
+                    <label>
+                        {{ form_widget(registrationForm.agreeTerms, {'attr': {'checked': true }}) }}
+                    </label>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-6">
+                    <div class="btn btn-warning btn-lg btn-block"><i class="fa fa-arrow-left"></i><a
+                                href="{{ path('app_login') }}"> Volver</a></div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="input-group">
+                        <button class="btn btn-outline-primary btn-lg btn-block" type="submit">Registrar</button>
+                    </div>
+                </div>
+            </div>
+        {{ form_end(registrationForm) }}
+    </div>
+</div>
+<div class="modal fade" id="tag-modal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-body text-justify font-16">
+                <h4 class="padding-top-30 mb-30 weight-500">Instrucciones</h4>
+                <ul>
+                    <li>1. Es necesario ingresar su correo institucional, de lo contrario no será posible registrarse
+                    </li>
+                    <li>2. Se solicita ingresar dos veces una contraseña de mínimo 6 caracteres</li>
+                </ul>
+                <strong>Nota: </strong> Al momento de ingresar el correo se hará una verificación para comporbar si es
+                que este correo ya esta asiganado a un empleado con la finalidad de comprar la información.
+                Dicha información usted podrá validarla dando clic en el botón que aparecera debajo del campo de correo
+                electrónico.<br>
+                <div>
+                    <p><strong>En caso de que sus datos no sean correctos es necesario cancelar el proceso y comunicarse
+                            con soporte al correo:</strong></p>
+                </div>
+                <br>
+                <a href="mailto:tics@cecytechihuahua.edu.mx" target="_blank">tics@cecytechihuahua.edu.mx</a>
+                <div class="pull-right">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="info-modal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-body text-justify font-16">
+                <h4 class="padding-top-30 mb-30 weight-500">Información</h4>
+                <p>Esta información se utilizara para asigarte un usuario</p>
+                <div class="form-group" id="employee-content-info">
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+
+<script src="{{ asset('/public/vendors/scripts/script.js') }}"></script>
+
+<script>
+    function checkEmail(email) {
+        //check if doesn't have user set inputs with employee data and set to employee the user...
+        $.ajax({
+            type: "POST",
+            url: "{{ path('app_get_employee') }}",
+            data: {
+                email: email,
+            },
+        }).done(function (data) {
+            //if result is diferent to false set data in modal
+            if (data.result) {
+                var content = "<div class='col-sm-12'>";
+                content += "<label>Nombre completo</label>";
+                content += "<input class='form-control' value='" + data.result.name + " " + data.result.lastname + " " + data.result.mlastname + "' disabled>";
+                content += "</div>";
+                content += "<div class='col-sm-12'>";
+                content += "<label>Numero de empleado</label>";
+                content += "<input class='form-control' value='" + data.result.employee_number + "' disabled>";
+                content += "</div>";
+
+                $('#employee-content-info').html(content);
+                document.getElementById("registration_form_isEmployee").value = "Yes";
+                document.getElementById("info-div").style.display = "block";
+            } else {
+                document.getElementById("registration_form_isEmployee").value = "No";
+                document.getElementById("info-div").style.display = "none";
+            }
+        }).fail(function (xhr, status, error) {
+            var err = eval("(" + xhr.responseText + ")");
+            console.log(err.Message);
+        });
+    }
+</script>
+</html>
+

@@ -1,0 +1,8 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+    {% block loader %}{%endblock%}
+    {{ include('newspaper/_form.html.twig', {'action_label': 'Agregar'}) }}
+{% endblock %}
+
+{% block javascripts %}{% endblock %}

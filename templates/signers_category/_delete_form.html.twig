@@ -1,0 +1,5 @@
+<form method="post" action="{{ path('app_signers_category_delete', {'id': signers_category.id}) }}" onsubmit="return confirm('¿Esta seguro que desea eliminar la categoría de firma {{ signers_category.Name }}?');">
+        <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ signers_category.id) }}">
+    <button class="dropdown-item"><i class="fa fa-trash"></i> Eliminar</button>
+</form>
+

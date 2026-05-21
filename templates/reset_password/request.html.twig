@@ -1,0 +1,89 @@
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Intranet Cecyt</title>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <link href="https://fonts.googleapis.com/css?family=Work+Sans:300,400,500,600,700" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700" rel="stylesheet">
+    <script async src="https://www.googletagmanager.com/gtag/js?id=UA-119386393-1"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+
+        function gtag() {
+            dataLayer.push(arguments);
+        }
+
+        gtag('js', new Date());
+
+        gtag('config', 'UA-119386393-1');
+    </script>
+    <link rel="stylesheet" href="{{ asset('/public/vendors/styles/style.css') }}">
+</head>
+<body>
+<div class="login-wrap customscroll d-flex align-items-center flex-wrap justify-content-center pd-20">
+    <div class="login-box bg-white box-shadow pd-30 border-radius-5">
+        <img src="{{ asset('/public/vendors/images/icon-cecytech.png') }}" alt="login" class="login-img">
+        <h2 class="text-center mb-30">Contraseña Olvidada</h2>
+        {% for flash_error in app.flashes('reset_password_error') %}
+            <div class="alert alert-danger" role="alert">{{ flash_error }}</div>
+        {% endfor %}
+        <p>Ingresa tu correo electrónico y te enviaremos un enlace para restablecer tu contraseña.</p>
+        {{ form_start(requestForm) }}
+
+        <!--div class="input-group custom input-group-lg">
+
+
+            <input type="text" class="form-control" placeholder="Email">
+            <div class="input-group-append custom">
+                <span class="input-group-text"><i class="fa fa-envelope-o" aria-hidden="true"></i></span>
+            </div>
+        </div-->
+        <div class="row">
+            <div class="col-sm-12">
+                {{ form_row(requestForm.email, { 'attr': {'class': 'form-control'} }) }}
+            </div>
+            <br>
+            <br>
+            <br>
+            <br>
+            <div class="col-sm-6">
+                <div class="forgot-password"><a href="{{ path('app_login') }}"
+                                                class="btn btn-outline-primary btn-lg btn-block">Volver</a></div>
+            </div>
+            <div class="col-sm-6">
+                <div class="input-group">
+                    <!--
+                        use code for form submit
+                        <input class="btn btn-primary btn-lg btn-block" type="submit" value="Submit">
+                    -->
+                    <button class="btn btn-primary btn-lg btn-block">Restaurar</button>
+
+                </div>
+            </div>
+
+        </div>
+        {{ form_end(requestForm) }}
+    </div>
+</div>
+</body>
+<script src="{{ asset('/public/vendors/scripts/script.js') }}"></script>
+
+</html>
+
+{#
+{{ form_start(requestForm) }}
+        {{ form_row(requestForm.email) }}
+<div>
+    <small>
+        Enter your email address and we will send you a
+        link to reset your password.
+    </small>
+</div>
+
+<button class="btn btn-primary">Send password reset email</button>
+{{ form_end(requestForm) }}
+#}
+
+
+

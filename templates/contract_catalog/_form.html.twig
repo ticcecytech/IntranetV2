@@ -1,0 +1,144 @@
+{{ form_start(form) }}
+<div class="pd-ltr-20 customscroll-10-p height-100-p xs-pd-20-10">
+    <div class="pd-20 bg-white border-radius-4 box-shadow mb-30">
+        <div class="clearfix">
+            <div class="pull-left">
+                <h4 class="text-blue">Contratos</h4>
+                <nav aria-label="breadcrumb" role="navigation">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{{ path('app_contract_catalog_index') }}">Contratos</a>
+                        </li>
+                        <li class="breadcrumb-item active" aria-current="page">{{ action_label|default('') }}</li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4 col-sm-12">
+                <div class="form-group">
+                    {{ form_label(form.Name, 'Nombre', { 'attr': {'class': 'form-control'} }) }}
+                    {{ form_widget(form.Name, { 'attr': {'class': 'form-control'} }) }}
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-12">
+                <div class="form-group">
+                    {{ form_label(form.Type, 'Tipo', { 'attr': {'class': 'form-control'} }) }}
+                    {{ form_widget(form.Type, { 'attr': {'class': 'form-control'} }) }}
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-12">
+                <div class="form-group">
+                    {{ form_label(form.Status, 'Estatus', { 'attr': {'class': 'form-control'} }) }}
+                    {{ form_widget(form.Status, { 'attr': {'class': 'form-control'} }) }}
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-12">
+                <div class="form-group">
+                    {{ form_label(form.Active, 'Activo', { 'attr': {'class': 'form-control'} }) }}
+                    <center>
+                        <div class="checkbox mb-3">
+                            <label>
+                                {{ form_widget(form.Active) }}
+                            </label>
+                        </div>
+                    </center>
+                </div>
+            </div>
+            <div class="col-md-12 col-sm-12">
+                <div class="form-group">
+                    <h3 class="weight-500">Contrato</h3>
+                    {{ form_label(form.Content, 'Ingrese el contenido del contrato', { 'attr': {'class': 'form-control'} }) }}
+                </div>
+            </div>
+            <div class="col-md-8 col-sm-12">
+                <div class="form-group row">
+                    <label class="col-sm-12 col-md-2 col-form-label">Propiedad <span
+                                class="badge badge-dark badge-pill"><a href="#" data-toggle="modal"
+                                                                       data-target="#bd-example-modal-lg"
+                                                                       style="color: white">?</a></span></label>
+                    <div class="col-sm-12 col-md-7">
+                        <select id="contractPropierty" class="custom-select2 form-control" name="state"
+                                style="width: 100%; height: 38px;">
+                            {% for contract_property in contract_properties %}
+                                <option value="{{ contract_property.PropertyKey }}">{{ contract_property.Name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-sm-12 col-md-1">
+                        <button type="button" onclick="addProperty()" class="btn btn-info pull-right"><i
+                                    class="fa fa-plus"></i></button>
+                    </div>
+
+                </div>
+            </div>
+            <div class="col-md-12 col-sm-12">
+                {{ form_widget(form.Content, { 'attr': {'class': 'form-control'} }) }}
+
+            </div>
+        </div>
+        <br/>
+        <div class="clearfix mb-20">
+            <div class="pull-left">
+                <a class="btn btn-warning pull-left" href="{{ path('app_contract_catalog_index') }}"><i
+                            class="fa fa-arrow-left"></i>
+                    Contratos</a>
+            </div>
+            <div class="pull-right">
+                <button class="btn btn-success pull-right">{{ button_label|default('Agregar') }} <i
+                            class="fa fa-save"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade bs-example-modal-lg" id="bd-example-modal-lg" tabindex="-1" role="dialog"
+     aria-labelledby="myLargeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="myLargeModalLabel">Instrucciones para agregar una propiedad del
+                    empleado</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+            </div>
+            <div class="modal-body">
+                <p>Pasos a seguir</p>
+                <ul>
+                    <b>
+                        <li>Seleccionar una propiedad del empleado</li>
+                    </b>
+                    <p>Es necesario seleccionar primeramente cual es la propiedad que se dea agregar.</p>
+                    <img style="border: 1px solid; color: black;"
+                         src="{{ asset('/images/contract_manual/select.png') }}">
+                    <b>
+                        <li>Presionar el botón de lapiz o editar</li>
+                    </b>
+                    <p>Se cambiara a color azul todo el contorno del cuadro de texto y las letras apareceran distintas
+                        (no hay de que preocuparse).</p>
+                    <img style="border: 1px solid; color: black;"
+                         src="{{ asset('/images/contract_manual/pencil.png') }}">
+                    <b>
+                        <li>Presionar el botón de mas o agregar</li>
+                    </b>
+                    <p>Se agregar la propiedad.</p>
+                    <img style="border: 1px solid; color: black;" src="{{ asset('/images/contract_manual/plus.png') }}">
+                    <u>Es necesario dejar la propiedad tal y como se insertad debido a que de lo contrario se generarán
+                        errores.</u>
+                    <b>
+                        <li>Presionar el botón de lapiz o editar</li>
+                    </b>
+                    <p>Se quitará el color azul todo el contorno del cuadro de texto y podrá notar que se ha insertado
+                        una nueva propiedad.</p>
+                    <img style="border: 1px solid; color: black;"
+                         src="{{ asset('/images/contract_manual/pencil.png') }}">
+                </ul>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="{{ asset('/contract_catalog/form.js') }}"></script>
+{{ form_end(form) }}
+

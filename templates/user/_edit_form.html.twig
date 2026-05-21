@@ -1,0 +1,69 @@
+{{ form_start(form) }}
+<div class="pd-ltr-20 customscroll customscroll-10-p height-100-p xs-pd-20-10">
+    <div class="pd-20 bg-white border-radius-4 box-shadow mb-30">
+        <div class="clearfix">
+            <div class="pull-left">
+                <h4 class="text-blue">Usuarios</h4>
+                <nav aria-label="breadcrumb" role="navigation">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{{ path('app_user_index') }}">Usuarios</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">{{ action_label|default('') }}</li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4 col-sm-12">
+                <div class="form-group">
+                    {{ form_label(form.email, 'Correo Institucional', { 'attr': {'class': 'form-control'} }) }}
+                    {{ form_widget(form.email, { 'attr': {'class': 'form-control'} }) }}
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-12">
+                <div class="form-group">
+                    {{ form_label(form.isVerified, 'Activo', { 'attr': {'class': 'form-control'} }) }}
+                    <center>
+                        <div class="checkbox mb-3">
+                            <label>
+                                {{ form_widget(form.isVerified) }}
+                            </label>
+                        </div>
+                    </center>
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-12">
+                <div class="form-group">
+                    {{ form_label(form.Profiles, 'Perfiles', { 'attr': {'class': 'form-control'} }) }}
+                    {% for item in form.Profiles %}
+                        <div class="checkbox">
+                            <label>
+                                {{ form_widget(item, { 'attr': {'class': 'flat'} }) }}
+                                {{ form_label(item) }}
+                            </label>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-12">
+                <div class="form-group">
+                    {{ form_label(form.Employee, 'Empleado', { 'attr': {'class': 'custom-select2 form-control'} }) }}
+                    {{ form_widget(form.Employee, { 'attr': {'class': 'custom-select2 form-control'} }) }}
+                </div>
+            </div>
+        </div>
+        <br/>
+        <div class="clearfix mb-20">
+            <div class="pull-left">
+                <a class="btn btn-warning pull-left" href="{{ path('app_user_index') }}"><i
+                            class="fa fa-arrow-left"></i>
+                    Usuarios</a>
+            </div>
+            <div class="pull-right">
+                <button class="btn btn-success pull-right">{{ button_label|default('Agregar') }} <i
+                            class="fa fa-save"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{{ form_end(form) }}

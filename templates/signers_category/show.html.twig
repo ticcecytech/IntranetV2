@@ -1,0 +1,39 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+    <div class="pd-ltr-20 customscroll customscroll-10-p height-100-p xs-pd-20-10">
+        <div class="clearfix">
+            <div class="pull-left">
+                <h4 class="text-blue">Categorías de Firma</h4>
+                <nav aria-label="breadcrumb" role="navigation">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{{ path('app_application_index') }}">Categorías de Firma</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Información</li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+        <div class="container pd-0">
+            <div class="pricing-table-style2">
+                <div class="row no-gutters">
+                    <div class="col-md-12 col-sm-12">
+                        <div class="card mb-30">
+                            <div class="card-body text-center">
+                                {#<div class="icon"><img src="{{ asset('/vendors/images/page-icon.svg') }}" alt=""></div>#}
+                                <h4 class="card-title weight-500 mb-20 text-blue">Categiría de Firma {{ signers_category.Name }}</h4>
+                                <ul class="list-group list-group-flush weight-500 mb-20">
+                                    <li class="list-group-item">
+                                        <strong>Activo: </strong>{{ signers_category.Active ? 'Activo' : 'Inactivo' }}</li>
+                                </ul>
+                                <a href="{{ path('app_signers_category_index') }}" class="btn btn-warning pull-left"><i
+                                            class="fa fa-arrow-left"></i> Categorías de Firma</a>
+                                <a href="{{ path('app_signers_category_edit', {'id': signers_category.id }) }}"
+                                   class="btn btn-primary pull-right"><i class="fa fa-edit"></i> Editar</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

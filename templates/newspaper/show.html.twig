@@ -1,0 +1,236 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+    <style>
+        .loader {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            z-index: 10;
+            width: 160px;
+            height: 100px;
+            margin-left: -80px;
+            margin-top: -50px;
+            border-radius: 5px;
+            background: #1e3f57;
+            animation: dot1_ 3s cubic-bezier(0.55, 0.3, 0.24, 0.99) infinite;
+        }
+
+        .loader:nth-child(2) {
+            z-index: 11;
+            width: 150px;
+            height: 90px;
+            margin-top: -45px;
+            margin-left: -75px;
+            border-radius: 3px;
+            background: #3c517d;
+            animation-name: dot2_;
+        }
+
+        .loader:nth-child(3) {
+            z-index: 12;
+            width: 40px;
+            height: 20px;
+            margin-top: 50px;
+            margin-left: -20px;
+            border-radius: 0 0 5px 5px;
+            background: #6bb2cd;
+            animation-name: dot3_;
+        }
+
+        @keyframes dot1_ {
+            3%, 97% {
+                width: 160px;
+                height: 100px;
+                margin-top: -50px;
+                margin-left: -80px;
+            }
+
+            30%, 36% {
+                width: 80px;
+                height: 120px;
+                margin-top: -60px;
+                margin-left: -40px;
+            }
+
+            63%, 69% {
+                width: 40px;
+                height: 80px;
+                margin-top: -40px;
+                margin-left: -20px;
+            }
+        }
+
+        @keyframes dot2_ {
+            3%, 97% {
+                height: 90px;
+                width: 150px;
+                margin-left: -75px;
+                margin-top: -45px;
+            }
+
+            30%, 36% {
+                width: 70px;
+                height: 96px;
+                margin-left: -35px;
+                margin-top: -48px;
+            }
+
+            63%, 69% {
+                width: 32px;
+                height: 60px;
+                margin-left: -16px;
+                margin-top: -30px;
+            }
+        }
+
+        @keyframes dot3_ {
+            3%, 97% {
+                height: 20px;
+                width: 40px;
+                margin-left: -20px;
+                margin-top: 50px;
+            }
+
+            30%, 36% {
+                width: 8px;
+                height: 8px;
+                margin-left: -5px;
+                margin-top: 49px;
+                border-radius: 8px;
+            }
+
+            63%, 69% {
+                width: 16px;
+                height: 4px;
+                margin-left: -8px;
+                margin-top: -37px;
+                border-radius: 10px;
+            }
+        }
+    </style>
+    <div class="pd-ltr-20 customscroll customscroll-10-p height-100-p xs-pd-20-10">
+        <div class="pd-20 bg-white border-radius-4 box-shadow mb-30">
+            <div class="clearfix">
+                <div class="pull-left">
+                    <h4 class="text-blue">Inicio</h4>
+                    <nav aria-label="breadcrumb" role="navigation">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a href="{{ path('app_newspaper_index') }}">Publicaciones</a>
+                            </li>
+                            <li class="breadcrumb-item active" aria-current="page">Imágenes</li>
+                        </ol>
+                    </nav>
+                </div>
+                <div class="pull-right">
+                    <input id="uploadImage" type="file" hidden onchange="changeImage()"
+                           accept="image/png, image/gif, image/jpeg"><label for="uploadImage"
+                                                                            class="btn btn-primary pull-right">Agregar
+                        Imagen <i class="fa fa-plus"></i></label>
+                </div>
+            </div>
+            <div class="pull-left">
+                <h4>Imágenes</h4>
+            </div>
+            <br>
+            <br>
+            <div class="row">
+                <div id="loaderSuccess" style="display: none">
+                    <div class="loader"></div>
+                    <div class="loader"></div>
+                    <div class="loader"></div>
+                </div>
+                {% for image in newspaper.NewspaperImages %}
+                    <div class="col-lg-2 col-md-6 col-sm-12 mb-30">
+                        <div class="da-card box-shadow">
+                            <div class="da-card-photo" style="width: 100%; height: 115px">
+                                <img src="{{ image.DocumentBase64 }}" alt="{{ image.Name }}">
+                                <div class="da-overlay">
+                                    <div class="da-social">
+                                        <ul class="clearfix">
+                                            <li><a onclick="dropImage('{{ image.id }}')"><i class="fa fa-trash"></i></a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% else %}
+                    <h3 class="text-red-50">No se han encontrado imagenes</h3>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <script>
+        var mainImg = [];
+
+        function changeImage() {
+            const mnImg = document.querySelector('#uploadImage').files[0];
+            const nameImage = mnImg.name;
+            toBase64(mnImg).then(function (result) {
+                mainImg = JSON.stringify(result);
+                uploadImage(mainImg, nameImage);
+            });
+
+        }
+
+        function uploadImage(image, name) {
+            var formData = new FormData();
+            formData.append('mainImage', image ? image : null);
+            formData.append('nameImage', name ? name : null);
+            if (confirmAlert("¿Seguro/a que desea subir la imagen?")) {
+                document.getElementById("loaderSuccess").style.display = "block";
+                $.ajax({
+                    type: "POST",
+                    url: "{{ path('app_newspaper_add_and_drop_photografies', {id: newspaper.id}) }}",
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                }).done(function (data) {
+                    if (data.result === 'Ok') {
+                        window.location.reload();
+                    }
+                }).fail(function (xhr, status, error) {
+                    console.log(xhr.responseText);
+                    alert("Ha ocurrido un error al cargar la imagen.");
+                });
+            }
+        }
+
+        function dropImage(id) {
+            if (confirmAlert("¿Seguro/a que desea eliminar la fotografía?")) {
+                document.getElementById("loaderSuccess").style.display = "block";
+
+                $.ajax({
+                    type: "DELETE",
+                    url: "{{ path('app_newspaper_add_and_drop_photografies', {id: newspaper.id}) }}",
+                    data: {imageId: id}
+                }).done(function (data) {
+                    if (data.result === 'Ok') {
+                        window.location.reload();
+                    }
+                }).fail(function (xhr, status, error) {
+                    console.log(xhr.responseText);
+                    alert("Ha ocurrido un error al eliminar la imagen.");
+                });
+            }
+        }
+
+        function confirmAlert(text) {
+            if (confirm(text) === true) {
+                return true;
+            }
+
+            return false;
+        }
+
+        const toBase64 = file => new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = error => reject(error);
+        });
+    </script>
+{% endblock %}

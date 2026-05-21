@@ -1,0 +1,150 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+    {{ form_start(form) }}
+
+    <div class="pd-ltr-20 customscroll-10-p height-100-p xs-pd-20-10">
+        <div class="pd-20 bg-white border-radius-4 box-shadow mb-30">
+            <div class="clearfix">
+                <div class="pull-left">
+                    <h4 class="text-blue">Publiaciones</h4>
+                    <nav aria-label="breadcrumb" role="navigation">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a href="{{ path('app_newspaper_index') }}">Publiaciones</a>
+                            </li>
+                            <li class="breadcrumb-item active"
+                                aria-current="page">{{ action_label|default('Editar') }}</li>
+                        </ol>
+                    </nav>
+                </div>
+            </div>
+            <h4>Campos</h4>
+            <br>
+            <div class="row">
+                <div class="col-md-4 col-sm-12">
+                    <div class="form-group">
+                        {{ form_label(form.Title, 'Titulo', { 'attr': {'class': 'form-control'} }) }}
+                        {{ form_widget(form.Title, { 'attr': {'class': 'form-control'} }) }}
+                    </div>
+                </div>
+
+                <div class="col-md-4 col-sm-12">
+                    <div class="form-group">
+                        {{ form_label(form.Type, 'Tipo', { 'attr': {'class': 'form-control'} }) }}
+                        {{ form_widget(form.Type, { 'attr': {'class': 'form-control'} }) }}
+                    </div>
+                </div>
+
+                <div class="col-md-4 col-sm-12">
+                    <div class="form-group">
+                        {{ form_label(form.MainImage, 'Imagen Principal', { 'attr': {'class': 'form-control'} }) }}
+                        {{ form_widget(form.MainImage, { 'attr': {'class': 'form-control', 'accept': 'image/*' } }) }}
+                    </div>
+                </div>
+
+                <div class="col-md-2 col-sm-12">
+                    {{ form_label(form.Labels, 'Etiqueta (Hashtag)', { 'attr': {'class': 'form-control'} }) }}
+                    {{ form_widget(form.Labels, { 'attr': {'class': 'form-control'} }) }}
+                </div>
+
+                <div class="col-md-2 col-sm-12">
+                    <div class="form-group">
+                        {{ form_label(form.Active, 'Activo', { 'attr': {'class': 'form-control'} }) }}
+                        <center>
+                            <div class="checkbox mb-3">
+                                <label>
+                                    {{ form_widget(form.Active) }}
+                                </label>
+                            </div>
+                        </center>
+                    </div>
+                </div>
+
+                <div class="col-md-2 col-sm-12">
+                    <div class="form-group">
+                        {{ form_label(form.Main, 'Banner', { 'attr': {'class': 'form-control'} }) }}
+                        <center>
+                            <div class="checkbox mb-3">
+                                <label>
+                                    {{ form_widget(form.Main) }}
+                                </label>
+                            </div>
+                        </center>
+                    </div>
+                </div>
+
+                <div class="col-md-2 col-sm-12">
+                    <div class="form-group">
+                        {{ form_label(form.Expiration, 'Expira', { 'attr': {'class': 'form-control'} }) }}
+                        <center>
+                            <div class="checkbox mb-3">
+                                <label>
+                                    {{ form_widget(form.Expiration, {'attr': {'onchange': 'expirationDate()'}}) }}
+                                </label>
+                            </div>
+                        </center>
+                    </div>
+                </div>
+
+                <div class="col-md-2 col-sm-12" style="display: none" id="newspaper_ExpirationStartDate_div">
+                    <div class="form-group">
+                        {{ form_label(form.ExpirationStartDate, 'Inicio', { 'attr': {'class': 'form-control'} }) }}
+                        {{ form_widget(form.ExpirationStartDate, { 'attr': {'class': 'form-control'} }) }}
+                    </div>
+                </div>
+
+                <div class="col-md-2 col-sm-12" style="display: none" id="newspaper_ExpirationEndDate_div">
+                    {{ form_label(form.ExpirationEndDate, 'Fin', { 'attr': {'class': 'form-control'} }) }}
+                    {{ form_widget(form.ExpirationEndDate, { 'attr': {'class': 'form-control'} }) }}
+                </div>
+
+            </div>
+
+            <h4>Contenido</h4>
+            <div class="col-md-12 col-sm-12">
+                <link rel="stylesheet"
+                      href="{{ asset('/public/text-editor/docs/richtexteditor/rte_theme_default.css') }}"/>
+                <script type="text/javascript"
+                        src="{{ asset('/public/text-editor/docs/richtexteditor/rte.js') }}"></script>
+                <script>RTE_DefaultConfig.url_base = '/public/text-editor/docs/richtexteditor/'</script>
+                <script type="text/javascript"
+                        src="{{ asset('/public/text-editor/docs/richtexteditor/plugins/all_plugins.js') }}"></script>
+
+                <input value="{{ newspaper.Content }}" id="div_editor1" name="div_editor1"
+                       style="width: 100%">
+
+                <script>
+                    var editor1 = new RichTextEditor("#div_editor1", {maxHTMLLength: 15000});
+                </script>
+            </div>
+            <br/>
+            <div class="clearfix mb-20">
+                <div class="pull-left">
+                    <a class="btn btn-warning pull-left" href="{{ path('app_newspaper_index') }}"><i
+                                class="fa fa-arrow-left"></i>
+                        Aplicaciones</a>
+                </div>
+                <div class="pull-right">
+                    <button class="btn btn-success pull-right">{{ button_label|default('Agregar') }} <i
+                                class="fa fa-save"></i>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    {{ form_end(form) }}
+    <script>
+        expirationDate();
+
+        function expirationDate() {
+            if (document.getElementById('newspaper_Expiration').checked) {
+                document.getElementById("newspaper_ExpirationStartDate_div").style.display = "block";
+                document.getElementById("newspaper_ExpirationEndDate_div").style.display = "block";
+            } else {
+                document.getElementById("newspaper_ExpirationStartDate_div").style.display = "none";
+                document.getElementById("newspaper_ExpirationEndDate_div").style.display = "none";
+            }
+        }
+    </script>
+{% endblock %}

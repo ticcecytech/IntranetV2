@@ -1,0 +1,43 @@
+{{ form_start(form) }}
+<div class="pd-ltr-20 customscroll customscroll-10-p height-100-p xs-pd-20-10">
+    <div class="pd-20 bg-white border-radius-4 box-shadow mb-30">
+        <div class="clearfix">
+            <div class="pull-left">
+                <h4 class="text-blue">{{ form_label(form.Applications, 'Aplicaciones permitidas para perfil:' ) }} {{ profile }}</h4>
+                <nav aria-label="breadcrumb" role="navigation">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{{ path('app_permissions_index') }}">Permisos</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">{{ action_label|default('') }}</li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+        <div class="row">
+            {% for item in form.Applications %}
+                <!--div class="col-md-4 col-sm-12 col-xs-12 form-group"-->
+                <div class="col-md-4 col-sm-12">
+                    <div class="checkbox">
+                        <label>
+                            {{ form_widget(item, { 'attr': {'class': 'flat'} }) }}
+                            {{ form_label(item) }}
+                        </label>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+        <br/>
+        <div class="clearfix mb-20">
+            <div class="pull-left">
+                <a class="btn btn-warning pull-left" href="{{ path('app_permissions_index') }}"><i
+                            class="fa fa-arrow-left"></i>
+                    Permisos</a>
+            </div>
+            <div class="pull-right">
+                <button class="btn btn-success pull-right">{{ button_label|default('Actualizar') }} <i
+                            class="fa fa-save"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{{ form_end(form) }}

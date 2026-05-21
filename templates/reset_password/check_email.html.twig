@@ -1,0 +1,38 @@
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Intranet Cecyt</title>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <link href="https://fonts.googleapis.com/css?family=Work+Sans:300,400,500,600,700" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700" rel="stylesheet">
+    <script async src="https://www.googletagmanager.com/gtag/js?id=UA-119386393-1"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+
+        function gtag() {
+            dataLayer.push(arguments);
+        }
+
+        gtag('js', new Date());
+
+        gtag('config', 'UA-119386393-1');
+    </script>
+    <link rel="stylesheet" href="{{ asset('/public/vendors/styles/style.css') }}">
+</head>
+<body>
+<div class="login-wrap customscroll d-flex align-items-center flex-wrap justify-content-center pd-20">
+    <div class="login-box bg-white box-shadow pd-30 border-radius-5">
+        <p>
+            Si tu cuenta existe en nuestra base de datos se enviará un correo que contenga los pasos para restaurar tu contraseña
+            El procedimiento expira en {{ resetToken.expirationMessageKey|trans(resetToken.expirationMessageData, 'ResetPasswordBundle') }}.
+        </p>
+        <p>Si no recibes un correo revisa tu bandeja de spam, si no <a href="{{ path('app_forgot_password_request') }}">intentalo de nuevo</a>.</p>
+        <a href="{{ path('app_login') }}">Volver a Login</a>
+    </div>
+</div>
+
+</body>
+<script src="{{ asset('/public/vendors/scripts/script.js') }}"></script>
+
+</html>

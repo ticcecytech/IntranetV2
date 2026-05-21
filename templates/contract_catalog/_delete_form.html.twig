@@ -1,0 +1,5 @@
+<form method="post" action="{{ path('app_contract_catalog_delete', {'id': contract_catalog.id}) }}" onsubmit="return confirm('¿Esta seguro que desea eliminar el contrato {{ contract_catalog.Name }}?');">
+    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ contract_catalog.id) }}">
+    <button class="dropdown-item"><i class="fa fa-trash"></i> Eliminar</button>
+</form>
+

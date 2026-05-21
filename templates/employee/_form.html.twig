@@ -1,0 +1,200 @@
+{{ form_start(form) }}
+<div class="pd-ltr-20 customscroll customscroll-10-p height-100-p xs-pd-20-10">
+    <div class="pd-20 bg-white border-radius-4 box-shadow mb-30">
+        <div class="clearfix">
+            <div class="pull-left">
+                <h4 class="text-blue">Empleados</h4>
+                <nav aria-label="breadcrumb" role="navigation">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{{ path('app_employee_index') }}">Empleados</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">{{ action_label|default('') }}</li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4 col-sm-12">
+                <div class="form-group">
+                    {{ form_label(form.Name, 'Nombre(s)', { 'attr': {'class': 'form-control'} }) }}
+                    {{ form_widget(form.Name, { 'attr': {'class': 'form-control'} }) }}
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-12">
+                <div class="form-group">
+                    {{ form_label(form.Lastname, 'Paterno', { 'attr': {'class': 'form-control'} }) }}
+                    {{ form_widget(form.Lastname, { 'attr': {'class': 'form-control'} }) }}
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-12">
+                <div class="form-group">
+                    {{ form_label(form.Mlastname, 'Materno', { 'attr': {'class': 'form-control'} }) }}
+                    {{ form_widget(form.Mlastname, { 'attr': {'class': 'form-control'} }) }}
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-12">
+                <div class="form-group">
+                    {{ form_label(form.EmployeeNumber, 'Número de empleado', { 'attr': {'class': 'form-control'} }) }}
+                    {{ form_widget(form.EmployeeNumber, { 'attr': {'class': 'form-control'} }) }}
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-12">
+                <div class="form-group">
+                    {{ form_label(form.AdmissionDate, 'Fecha de ingreso', { 'attr': {'class': 'form-control'} }) }}
+                    {{ form_widget(form.AdmissionDate, { 'attr': {'class': 'form-control'} }) }}
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-12">
+                <div class="form-group">
+                    {{ form_label(form.Curp, 'CURP', { 'attr': {'class': 'form-control'} }) }}
+                    {{ form_widget(form.Curp, { 'attr': {'class': 'form-control'} }) }}
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-12">
+                <div class="form-group">
+                    {{ form_label(form.Rfc, 'RFC', { 'attr': {'class': 'form-control'} }) }}
+                    {{ form_widget(form.Rfc, { 'attr': {'class': 'form-control'} }) }}
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-12">
+                <div class="form-group">
+                    {{ form_label(form.Status, 'Estatus', { 'attr': {'class': 'form-control'} }) }}
+                    {{ form_widget(form.Status, { 'attr': {'class': 'form-control'} }) }}
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-12">
+                <div class="form-group">
+                    {{ form_label(form.Birthdate, 'Fecha de nacimiento', { 'attr': {'class': 'form-control'} }) }}
+                    {{ form_widget(form.Birthdate, { 'attr': {'class': 'form-control'} }) }}
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-12">
+                <div class="form-group">
+                    {{ form_label(form.AddressStreet, 'Calle', { 'attr': {'class': 'form-control'} }) }}
+                    {{ form_widget(form.AddressStreet, { 'attr': {'class': 'form-control'} }) }}
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-12">
+                <div class="form-group">
+                    {{ form_label(form.AddressNumber, 'Número', { 'attr': {'class': 'form-control'} }) }}
+                    {{ form_widget(form.AddressNumber, { 'attr': {'class': 'form-control'} }) }}
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-12">
+                <div class="form-group">
+                    {{ form_label(form.AddressDivision, 'Colonia', { 'attr': {'class': 'form-control'} }) }}
+                    {{ form_widget(form.AddressDivision, { 'attr': {'class': 'form-control'} }) }}
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-12">
+                <div class="form-group">
+                    {{ form_label(form.AddressZipCode, 'Código Postal', { 'attr': {'class': 'form-control'} }) }}
+                    {{ form_widget(form.AddressZipCode, { 'attr': {'class': 'form-control'} }) }}
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-12">
+                <div class="form-group">
+                    {{ form_label(form.City, 'Ciudad', { 'attr': {'class': 'form-control'} }) }}
+                    {{ form_widget(form.City, { 'attr': {'class': 'form-control'} }) }}
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-12">
+                <div class="form-group">
+                    {{ form_label(form.Nationality, 'Nacionalidad', { 'attr': {'class': 'form-control'} }) }}
+                    {{ form_widget(form.Nationality, { 'attr': {'class': 'form-control'} }) }}
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-12">
+                <div class="form-group">
+                    {{ form_label(form.MaritalStatus, 'Estado Civil', { 'attr': {'class': 'form-control'} }) }}
+                    {{ form_widget(form.MaritalStatus, { 'attr': {'class': 'form-control'} }) }}
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-12">
+                <div class="form-group">
+                    {{ form_label(form.Scholarship, 'Escolaridad', { 'attr': {'class': 'form-control'} }) }}
+                    {{ form_widget(form.Scholarship, { 'attr': {'class': 'form-control'} }) }}
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-12">
+                <div class="form-group">
+                    {{ form_label(form.Phone, 'Teléfono', { 'attr': {'class': 'form-control'} }) }}
+                    {{ form_widget(form.Phone, { 'attr': {'class': 'form-control'} }) }}
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-12">
+                <div class="form-group">
+                    {{ form_label(form.Cellphone, 'Celular', { 'attr': {'class': 'form-control'} }) }}
+                    {{ form_widget(form.Cellphone, { 'attr': {'class': 'form-control'} }) }}
+                </div>
+            </div>
+            <div class="col-md-2 col-sm-12">
+                <div class="form-group">
+                    <label>Hora de entrada</label>
+                    <input id="scheduleStart" name="scheduleStart" class="form-control time-picker-default" placeholder="Horario" type="text">
+                </div>
+            </div>
+            <div class="col-md-2 col-sm-12">
+                <div class="form-group">
+                    <label>Hora de salida</label>
+                    <input id="scheduleEnd" name="scheduleEnd" class="form-control time-picker-default" placeholder="Horario" type="text">
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-12">
+                <div class="form-group">
+                    {{ form_label(form.Active, 'Activo', { 'attr': {'class': 'form-control'} }) }}
+                    <center>
+                        <div class="checkbox mb-3">
+                            <label>
+                                {{ form_widget(form.Active) }}
+                            </label>
+                        </div>
+                    </center>
+                </div>
+            </div>
+            {#<div class="col-md-4 col-sm-12">
+                <div class="form-group">
+                    {{ form_label(form.User, 'Usuario', { 'attr': {'class': 'form-control'} }) }}
+                    {{ form_widget(form.User, { 'attr': {'class': 'form-control'} }) }}
+                </div>
+            </div>#}
+            <div class="col-md-4 col-sm-12">
+                <div class="form-group">
+                    {{ form_label(form.School, 'Plantel', { 'attr': {'class': 'form-control'} }) }}
+                    {{ form_widget(form.School, { 'attr': {'class': 'form-control'} }) }}
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-12">
+                <div class="form-group">
+                    {{ form_label(form.Department, 'Departamento', { 'attr': {'class': 'form-control'} }) }}
+                    {{ form_widget(form.Department, { 'attr': {'class': 'form-control'} }) }}
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-12">
+                <div class="form-group">
+                    {{ form_label(form.JobPosition, 'Puesto', { 'attr': {'class': 'form-control'} }) }}
+                    {{ form_widget(form.JobPosition, { 'attr': {'class': 'form-control'} }) }}
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-12">
+                <div class="form-group">
+                    {{ form_label(form.Photograph, 'Fotografía', { 'attr': {'class': 'form-control'} }) }}
+                    {{ form_widget(form.Photograph, { 'attr': {'class': 'form-control'} }) }}
+                </div>
+            </div>
+        </div>
+        <br/>
+        <div class="clearfix mb-20">
+            <div class="pull-left">
+                <a class="btn btn-warning pull-left" href="{{ path('app_employee_index') }}"><i
+                            class="fa fa-arrow-left"></i>
+                    Empleados</a>
+            </div>
+            <div class="pull-right">
+                <button class="btn btn-success pull-right">{{ button_label|default('Agregar') }} <i
+                            class="fa fa-save"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{{ form_end(form) }}

@@ -1,0 +1,148 @@
+<html>
+    <head>
+        <meta charset="utf-8">
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/css/bootstrap.min.css" integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm" crossorigin="anonymous">
+        <style>
+            /**
+                Set the margins of the page to 0, so the footer and the header
+                can be of the full height and width !
+             **/
+            @page {
+                margin: 0cm 0cm;
+            }
+
+            /** Define now the real margins of every page in the PDF **/
+            body {
+                margin-top: 3cm;
+                margin-left: 2cm;
+                margin-right: 2cm;
+                margin-bottom: 2cm;
+            }
+
+            /** Define the header rules **/
+            header {
+                position: fixed;
+                top: 0cm;
+                left: 0cm;
+                right: 0cm;
+                height: 3cm;
+            }
+
+            /** Define the footer rules **/
+            footer {
+                position: fixed;
+                bottom: 0cm;
+                left: 0cm;
+                right: 0cm;
+                height: 2cm;
+            }
+
+            div {
+                break-after: page;
+            }
+        </style>
+    </head>
+    <body>
+        {# {% set contract = content %}
+                {% for item in keys %}
+                    {% set theValue = attribute(employee, item.PropertyKeyName ) %}
+                    <p>{{ theValue }}</p>
+                    {% set contract = contract | replace({ (item.PropertyKey): theValue }) %}
+
+                {% endfor %} #}
+        <header>
+            <img width="280px" height="60px" src="http://cecytechihuahua.edu.mx/public/assets/images/logo-cecytech.png" alt="">
+
+            {#<img src="{{ asset('../../../vendors/images/deskapp-logo.png') }}" alt="">#}
+        </header>
+        <footer>
+            <center><p>Clave única del contrato: {{ contract.id ? contract.id : 'Estas en modo revisión (La clave se genera al crear un contrato).' }}</p></center>
+        </footer>
+        <main>
+            <!--
+                Is necessary add:
+                -Start Date if is determinated contract
+                -End Date if is determinated contract
+                -Loop (for) data for teacher positions
+                -Teacher Disciplinary field
+                -Summation Hours
+                -School Address
+                MAYBE CAN ADD IF FOR CONTENT
+             -->
+            <div align="justify">
+                {{ contract_catalog_content | replace({
+                    '{{ employee.Name }}': employee.Name,
+                    '{{ employee.Lastname }}': employee.Lastname,
+                    '{{ employee.Mlastname }}': employee.Mlastname,
+                    '{{ employee.EmployeeNumber }}': employee.EmployeeNumber,
+                    '{{ employee.AdmissionDate }}': employee.AdmissionDate ? employee.AdmissionDate|date('d-m-Y') : '',
+                    '{{ employee.Curp }}': employee.Curp,
+                    '{{ employee.Active }}': employee.Active ? 'Activo' : 'Inactivo',
+                    '{{ employee.Schedule }}': employee.Schedule ,
+                    '{{ employee.Birthdate }}': employee.Birthdate ? employee.Birthdate|date('d-m-Y') : '',
+                    '{{ employee.AddressStreet }}': employee.AddressStreet,
+                    '{{ employee.AddressDivision }}': employee.AddressDivision,
+                    '{{ employee.AddressNumber }}': employee.AddressNumber,
+                    '{{ employee.AddressZipCode }}': employee.AddressZipCode,
+                    '{{ employee.City }}': employee.City,
+                    '{{ employee.Nationality }}': employee.Nationality,
+                    '{{ employee.MaritalStatus }}': employee.MaritalStatus,
+                    '{{ employee.Rfc }}': employee.Rfc,
+                    '{{ employee.Scholarship }}': employee.Scholarship,
+                    '{{ employee.Phone }}': employee.Phone,
+                    '{{ employee.Cellphone }}': employee.Cellphone,
+                    '{{ employee.School }}': employee.School,
+                    '{{ employee.Department }}': employee.Department,
+                    '{{ employee.JobPosition }}': employee.JobPosition,
+                    '{{ employee.School.Address }}': employee.School.Address,
+                    '{{ employee.Address }}': employee.Address,
+                    '{{ employee.JobPosition.SalaryLetter }}': contract.EmployeeSalaryLetter,
+                    '{{ employee.JobPosition.Salary }}': contract.EmployeeSalary,
+                    '{{ contracts.DeterminatedContractStartDate }}': contract.DeterminatedContractStartDate ? contract.DeterminatedContractStartDate|date('d-m-Y') : '',
+                    '{{ contracts.DeterminatedContractEndDate }}': contract.DeterminatedContractEndDate ? contract.DeterminatedContractEndDate|date('d-m-Y') : '',
+                    '{{ contracts.Duration }}': contract.Duration,
+                    '{{ contracts.TeacherDisciplinaryField }}': contract.TeacherDisciplinaryField,
+                    '{{ contracts.TeachersHoursSummation }}': contract.HoursSummation,
+                    '{{ contracts.TeacherPositions }}': html_teacher_positions,
+                }) | raw }}
+            </div>
+            <div style="page-break-after: always"></div>
+            <div align="justify">
+                <p>Declara "El Organismo":</p>
+                <p>Los C.C. Lic. Adriana Alejandra Ruiz Ramírez, Lic. Juan Pablo Salazar Herrera, Lic. Martha del Carmen Sosa González,
+                    C.P. Cesar Alejandro Muñoz Sánchez, y el Lic. {{ employee.School.EmployeeDirector }}, Director del plantel {{ employee.School }}
+                    aceptamos y damos el consentimiento para que el presente contrato se elabore y administrativamente se maneje de manera electrónica,
+                    aceptando voluntariamente imponer nuestras firmas en el mismo de manera digital, a través de alguna de las siguientes opciones:
+                </p>
+                <ul>
+                    <li>Firma a través del dedo del usuario o lápiz electrónico en la pantalla táctil de un dispositivo electrónico.</li>
+                    <li>Firma mediante la toma de una fotografía con un dispositivo electrónico.</li>
+                    <li>Firma a través del uso del mouse o puntero del mouse de una computadora, o del touchpad de un dispositivo portátil.</li>
+                </ul>
+            </div>
+            <div style="page-break-after: always"></div>
+            <div align="justify">
+                <center><h2>Firmas</h2></center>
+                <div class="container">
+                    <div class="row justify-content-md-center">
+                        <center>
+                            {% for item in signers %}
+                                <div class="col-6">
+                                    <img width="280px" height="60px" src="{{ item.sign_image }}" alt="">
+                                    <br>
+                                    <p>{{ item.complete_name }}</p>
+                                </div>
+                            {% endfor %}
+                        </center>
+                    </div>
+                </div>
+            </div>
+        </main>
+        <script src="https://code.jquery.com/jquery-3.2.1.slim.min.js" integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN" crossorigin="anonymous"></script>
+        <script src="https://cdn.jsdelivr.net/npm/popper.js@1.12.9/dist/umd/popper.min.js" integrity="sha384-ApNbgh9B+Y1QKtv3Rn7W3mgPxhU9K/ScQsAP7hUibX39j7fakFPskvXusvfa0b4Q" crossorigin="anonymous"></script>
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/js/bootstrap.min.js" integrity="sha384-JZR6Spejh4U02d8jOt6vLEHfe/JQGiRRSQQxSfFWpi1MquVdAyjUar5+76PVCmYl" crossorigin="anonymous"></script>
+    </body>
+
+</html>
+
+

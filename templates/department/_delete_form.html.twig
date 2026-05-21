@@ -1,0 +1,4 @@
+<form method="post" action="{{ path('app_department_delete', {'id': department.id}) }}" onsubmit="return confirm('¿Esta seguro que desea eliminar el departamento {{ department.Name }}?');">
+    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ department.id) }}">
+    <button class="dropdown-item"><i class="fa fa-trash"></i> Eliminar</button>
+</form>

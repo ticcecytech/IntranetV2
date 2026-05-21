@@ -1,0 +1,120 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+    <div class="pd-ltr-20 customscroll-10-p height-100-p xs-pd-20-10">
+        <div class="min-height-200px">
+            <!-- Simple Datatable start -->
+            <div class="pd-20 bg-white border-radius-4 box-shadow mb-30">
+                <div class="clearfix mb-20">
+                    <div class="pull-left">
+                        <h5 class="text-blue">Empleados <a href="#" data-toggle="modal"
+                                                           data-target="#bd-example-modal-lg"><i
+                                        class="fa fa-info-circle"></i></a></h5>
+                    </div>
+                    <div class="pull-right">
+                        <button data-toggle="tooltip" data-placement="left" title="Lista de empleados a Excel (aun no funciona)" class="btn btn-secondary margin-5">Exportar <i class="fa fa-download"></i></button>
+                        {% if permissions_methods.checkIfIsInArray(conversion_service.jsonDecode(apps), "Empleados Agregar") %}
+                            <a class="btn btn-primary pull-right margin-5" href="{{ path('app_employee_new') }}">Nuevo <i
+                                        class="fa fa-plus"></i></a>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="clearfix mb-30">
+                    <div class="center">
+                        {{ knp_pagination_filter(employees, {
+                            'e.Name': 'Nombre', 'e.Lastname': 'Paterno', 'e.Mlastname': 'Materno', 'e.EmployeeNumber': 'Número de Empleado'
+                        }) }}
+                    </div>
+                </div>
+                <div class="row">
+                    <br>
+                    <br>
+                    <br>
+                    <table class="table table-responsive-lg">
+                        <thead>
+                        <tr>
+                            <th class="table-plus datatable-nosort">Nombre</th>
+                            <th>Paterno</th>
+                            <th>Materno</th>
+                            <th>Número de empleado</th>
+                            <th>CURP</th>
+                            <th>Activo</th>
+                            <th class="datatable-nosort">Acción</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for employee in employees %}
+                            <tr>
+                                <td>{{ employee.Name }}</td>
+                                <td>{{ employee.Lastname }}</td>
+                                <td>{{ employee.Mlastname }}</td>
+                                <td>{{ employee.EmployeeNumber }}</td>
+                                <td>{{ employee.Curp }}</td>
+                                <td>{{ employee.Active ? 'Activo' : 'Inactivo' }}</td>
+                                <td>
+                                    <div class="dropdown">
+                                        <a class="btn btn-outline-primary dropdown-toggle" href="#" role="button"
+                                           data-toggle="dropdown">
+                                            <i class="fa fa-ellipsis-h"></i>
+                                        </a>
+                                        <div class="dropdown-menu dropdown-menu-right">
+                                            {% if permissions_methods.checkIfIsInArray(conversion_service.jsonDecode(apps), "Empleados Detalle") %}
+                                                <a class="dropdown-item"
+                                                   href="{{ path('app_employee_show', {'id': employee.id}) }}"><i
+                                                            class="fa fa-eye"></i> Ver</a>
+                                            {% endif %}
+                                            {% if permissions_methods.checkIfIsInArray(conversion_service.jsonDecode(apps), "Empleados Editar") %}
+                                                <a class="dropdown-item"
+                                                   href="{{ path('app_employee_edit', {'id': employee.id}) }}"><i
+                                                            class="fa fa-pencil"></i> Editar</a>
+                                            {% endif %}
+                                            {% if permissions_methods.checkIfIsInArray(conversion_service.jsonDecode(apps), "Generar Contrato Empleado") %}
+                                                {% if employee.user %}
+                                                    <a class="dropdown-item"
+                                                       href="{{ path('app_contracts_new', {'userId': employee.user.id}) }}"><i
+                                                                class="fa fa-file-word-o"></i> Contrato
+                                                    </a>
+                                                {% endif %}
+                                            {% endif %}
+                                            {% if permissions_methods.checkIfIsInArray(conversion_service.jsonDecode(apps), "Empleados Eliminar") %}
+                                                {{ include('employee/_delete_form.html.twig') }}
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="7">No se encontraron registros.</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                    <div class="navigation text-center">
+                        {{ knp_pagination_render(employees) }}
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade bs-example-modal-lg" id="bd-example-modal-lg" tabindex="-1" role="dialog"
+         aria-labelledby="myLargeModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title" id="myLargeModalLabel">Instrucciones</h4>
+                    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+                </div>
+                <div class="modal-body">
+                    <strong>¡Recordatorio!</strong> Recuerde que para poder generar un contrato,<strong> el empleado
+                        primero deberá registrarse en la plataforma.</strong>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,146 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+    <script src="http://code.jquery.com/jquery-latest.js"></script>
+    <link rel="stylesheet" href="{{ asset('/common/styles/loader.css') }}">
+    <div class="pd-ltr-20 customscroll customscroll-10-p height-100-p xs-pd-20-10">
+        <div class="clearfix">
+            <div class="pull-left">
+                <h4 class="text-blue">Permutas</h4>
+                <nav aria-label="breadcrumb" role="navigation">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{{ path('app_employee_teacher_swap_index') }}">Permutas</a>
+                        </li>
+                        <li class="breadcrumb-item active" aria-current="page">Información</li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+        <div class="container pd-0">
+            <div class="pricing-table-style2">
+                <div class="row no-gutters">
+                    <div class="col-md-12 col-sm-12">
+                        <div class="card mb-30">
+                            <div class="card-body text-center">
+                                <h4 class="card-title weight-500 mb-20 text-blue">
+                                    Permuta {{ employee_teacher_swap.InvoiceNumber }}</h4>
+                                <ul class="list-group list-group-flush weight-500 mb-20">
+                                    <li class="list-group-item">
+                                        <strong>Estatus: </strong>{{ employee_teacher_swap.Status }}</li>
+                                    <li class="list-group-item">
+                                        <strong>Activo: </strong>{{ employee_teacher_swap.Active ? 'Activo' : 'Inactivo' }}
+                                    </li>
+                                    <li class="list-group-item"><strong>Fecha de
+                                            Solicitud: </strong>{{ employee_teacher_swap.RequestDate ? employee_teacher_swap.RequestDate|date('Y-m-d') : '' }}
+                                    </li>
+                                </ul>
+                                <div class="timeline-month">
+                                    <h5>Comentarios</h5>
+                                    {% if currentUser.Employee.id == employee_teacher_swap.Employee.id %}
+                                        <button type="button" data-toggle="modal" data-target="#commentary-modal" class="btn btn-secondary pull-right">Agregar Comenario <i class="fa fa-commenting-o"></i></button>
+                                    {% endif %}
+                                </div>
+                                <div class="profile-timeline text-left">
+                                    <div class="profile-timeline-list" >
+                                        <div id="success-commentary-alert" style="display: none" class="alert alert-success alert-dismissible fade show" role="alert">
+                                            Se ha agregado su comentario <strong>satisfacotriamente</strong>
+                                            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                                <span aria-hidden="true">&times;</span>
+                                            </button>
+                                        </div>
+                                        <div id="error-commentary-alert" style="display: none"
+                                             class="alert alert-danger alert-dismissible fade show" role="alert">
+                                            <strong>¡Error!</strong> Ha ocurrido un error al generar su comentario.
+                                            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                                <span aria-hidden="true">&times;</span>
+                                            </button>
+                                        </div>
+                                        <ul id="comentaries_div">
+                                            {{ render_hinclude(controller('App\\Controller\\EmployeeTeacherSwapController::getCommentaries', {'id': employee_teacher_swap.id}),
+                                                {
+                                                    default: "Cargando...",
+                                                    attributes: {evaljs: 'true'}
+                                                }
+                                            ) }}
+                                        </ul>
+                                    </div>
+                                </div>
+                                <br>
+                                <a href="{{ path('app_employee_teacher_swap_index') }}"
+                                   class="btn btn-warning pull-left"><i
+                                            class="fa fa-arrow-left"></i> Permutas</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="commentary-modal" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-body text-center font-18">
+                    <h4 class="padding-top-30 mb-30 weight-500">Agregue un comentario</h4>
+                    <div class="form-group">
+                        <div class="col-sm-11">
+                            <div id="loader"></div>
+                        </div>
+                        <label>Comentario</label>
+                        <textarea id="swapCommentary" name="swapCommentary" class="form-control"></textarea>
+                    </div>
+                    <div class="padding-bottom-30 row" style="max-width: 170px; margin: 0 auto;">
+                        <div class="col-6">
+                            <button id="close-modal" type="button"
+                                    class="btn btn-secondary border-radius-100 btn-block confirmation-btn"
+                                    data-dismiss="modal"><i class="fa fa-times"></i></button>
+                            Cancelar
+                        </div>
+                        <div class="col-6">
+                            <button id="generate-contract" onclick="addSwapCommentary()" type="button"
+                                    class="btn btn-primary border-radius-100 btn-block confirmation-btn"><i
+                                        class="fa fa-check"></i></button>
+                            Agregar
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        document.getElementById("loader").style.display = "none";
+        $(document).ready(function() {
+            setInterval( function(){
+                $('#comentaries_div').load("/employee/teacher/swap/get/commentaries/" + '{{ employee_teacher_swap.id }}');//actualizas el div automaticamente
+            }, 2000 );
+        });
+        function addSwapCommentary() {
+            var form = $(this);
+            document.getElementById("loader").style.display = "block";
+            const swapCommentary = document.getElementById("swapCommentary").value;
+            document.getElementById("loader").style.display = "block";
+            $.ajax({
+                type: "POST",
+                url: "{{ path('app_employee_teacher_swap_commentary_new') }}",
+                data: {
+                    employeeTeacherSwapId: '{{ employee_teacher_swap.id }}',
+                    swapCommentary: swapCommentary,
+                },
+            }).done(function (data) {
+                if (data.result === 'Ok') {
+                    document.getElementById("swapCommentary").value = "";
+                    document.getElementById("loader").style.display = "none";
+                    document.getElementById("close-modal").click();
+                    //document.getElementById("success-commentary-alert").style.display = "block";
+                } else {
+                    document.getElementById("close-modal").click();
+                    document.getElementById("error-commentary-alert").style.display = "block";
+                }
+            }).fail(function (xhr, status, error) {
+                document.getElementById("close-modal").click();
+                document.getElementById("error-commentary-alert").style.display = "block";
+                var err = eval("(" + xhr.responseText + ")");
+                console.log(err.Message);
+            });
+        }
+    </script>
+{% endblock %}

@@ -1,0 +1,142 @@
+{{ form_start(form) }}
+<link rel="stylesheet" href="{{ asset('/common/styles/loader.css') }}">
+<div class="pd-ltr-20 customscroll customscroll-10-p height-100-p xs-pd-20-10">
+    <div class="pd-20 bg-white border-radius-4 box-shadow mb-30">
+        <div class="clearfix">
+            <div class="pull-left">
+                <h4 class="text-blue">Permutas</h4>
+                <nav aria-label="breadcrumb" role="navigation">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{{ path('app_employee_teacher_swap_index') }}">Permutas</a>
+                        </li>
+                        <li class="breadcrumb-item active" aria-current="page">{{ action_label|default('') }}</li>
+                    </ol>
+                </nav>
+            </div>
+            <div class="pull-right">
+                <button type="button" data-toggle="modal" data-target="#commentary-modal"
+                        class="btn btn-secondary pull-right">Agregar Comenario <i class="fa fa-commenting-o"></i>
+                </button>
+            </div>
+        </div>
+        <div id="success-commentary-alert" style="display: none" class="alert alert-success alert-dismissible fade show"
+             role="alert">
+            Se ha agregado su comentario <strong>satisfacotriamente</strong>
+            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+        <div id="error-commentary-alert" style="display: none"
+             class="alert alert-danger alert-dismissible fade show" role="alert">
+            <strong>¡Error!</strong> Ha ocurrido un error al generar su comentario.
+            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+        {% for flash_alert in app.flashes('flash_alert') %}
+            <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                <strong>¡Advertencia!</strong> {{ flash_alert }}
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+        {% endfor %}
+        <div class="row">
+            <div class="col-md-4 col-sm-12">
+                <div class="form-group">
+                    {{ form_label(form.Status, 'Estatus', { 'attr': {'class': 'form-control'} }) }}
+                    {{ form_widget(form.Status, { 'attr': {'class': 'form-control'} }) }}
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-12">
+                <div class="form-group">
+                    {{ form_label(form.Active, 'Activo', { 'attr': {'class': 'form-control'} }) }}
+                    <center>
+                        <div class="checkbox mb-3">
+                            <label>
+                                {{ form_widget(form.Active) }}
+                            </label>
+                        </div>
+                    </center>
+                </div>
+            </div>
+        </div>
+        <br/>
+        <div class="clearfix mb-20">
+            <div class="pull-left">
+                <a class="btn btn-warning pull-left" href="{{ path('app_employee_teacher_swap_index') }}"><i
+                            class="fa fa-arrow-left"></i>
+                    Permutas</a>
+            </div>
+            <div class="pull-right">
+                <button class="btn btn-success pull-right">{{ button_label|default('Agregar') }} <i
+                            class="fa fa-save"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Confirmation modal -->
+
+<div class="modal fade" id="commentary-modal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-body text-center font-18">
+                <h4 class="padding-top-30 mb-30 weight-500">Agregue un comentario</h4>
+                <div class="form-group">
+                    <div class="col-sm-11">
+                        <div id="loader"></div>
+                    </div>
+                    <label>Comentario</label>
+                    <textarea id="swapCommentary" name="swapCommentary" class="form-control"></textarea>
+                </div>
+                <div class="padding-bottom-30 row" style="max-width: 170px; margin: 0 auto;">
+                    <div class="col-6">
+                        <button id="close-modal" type="button"
+                                class="btn btn-secondary border-radius-100 btn-block confirmation-btn"
+                                data-dismiss="modal"><i class="fa fa-times"></i></button>
+                        Cancelar
+                    </div>
+                    <div class="col-6">
+                        <button id="generate-contract" onclick="addSwapCommentary()" type="button"
+                                class="btn btn-primary border-radius-100 btn-block confirmation-btn"><i
+                                    class="fa fa-check"></i></button>
+                        Agregar
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    document.getElementById("loader").style.display = "none";
+    function addSwapCommentary() {
+        document.getElementById("loader").style.display = "block";
+        const swapCommentary = document.getElementById("swapCommentary").value;
+        document.getElementById("loader").style.display = "block";
+        $.ajax({
+            type: "POST",
+            url: "{{ path('app_employee_teacher_swap_commentary_new') }}",
+            data: {
+                employeeTeacherSwapId: '{{ employee_teacher_swap.id }}',
+                swapCommentary: swapCommentary,
+            },
+        }).done(function (data) {
+            if (data.result === 'Ok') {
+                document.getElementById("swapCommentary").value = "";
+                document.getElementById("loader").style.display = "none";
+                document.getElementById("close-modal").click();
+                document.getElementById("success-commentary-alert").style.display = "block";
+            } else {
+                document.getElementById("close-modal").click();
+                document.getElementById("error-commentary-alert").style.display = "block";
+            }
+        }).fail(function (xhr, status, error) {
+            document.getElementById("close-modal").click();
+            document.getElementById("error-commentary-alert").style.display = "block";
+            var err = eval("(" + xhr.responseText + ")");
+            console.log(err.Message);
+        });
+    }
+</script>
+{{ form_end(form) }}

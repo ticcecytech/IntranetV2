@@ -1,0 +1,215 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+    <link rel="stylesheet" href="{{ asset('/common/styles/loader.css') }}">
+    <div class="pd-ltr-20 customscroll customscroll-10-p height-100-p xs-pd-20-10">
+        <div class="min-height-200px">
+            <!-- Simple Datatable start -->
+            <div id="divTimer" style="display: none">La página se recargará en <span id="time">00:07</span> segundos</div>
+            <div class="pd-20 bg-white border-radius-4 box-shadow mb-30">
+                <div id="success-contract-alert" style="display: none" class="alert alert-success alert-dismissible fade show" role="alert">
+                    <p id="success-message-alert"></p>
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div id="error-contract-alert" style="display: none"
+                     class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <strong>¡Error!</strong> Ha ocurrido un error al generar su permuta.
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                {% for flash_alert in app.flashes('flash_alert') %}
+                    <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                        <strong>¡Advertencia!</strong> {{ flash_alert }}
+                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                {% endfor %}
+                <div class="clearfix mb-20">
+                    <div class="pull-left">
+                        <h5 class="text-blue">Permutas Docentes</h5>
+                    </div>
+                    <div class="pull-right">
+                        {% for app in apps %}
+                            {% if app.applicationName == "Permutas Docentes Agregar" and employee %}
+                                <button data-toggle="modal" data-target="#confirmation-modal"
+                                        class="btn btn-primary pull-right">Solicitar permuta <i class="fa fa-plus"></i>
+                                </button>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="row">
+                    <table class="data-table stripe hover nowrap">
+                        <thead>
+                        <tr>
+                            <th class="table-plus datatable-nosort">Fecha de solicitud</th>
+                            <th>Empleado</th>
+                            <th>Origen</th>
+                            <th>Destino</th>
+                            <th>Folio</th>
+                            <th>Estatus</th>
+                            <th>Activo</th>
+                            <th class="datatable-nosort">Acción</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for employee_teacher_swap in employee_teacher_swaps %}
+                            <tr>
+                                <td>{{ employee_teacher_swap.RequestDate ? employee_teacher_swap.RequestDate|date('Y-m-d') : '' }}</td>
+                                <td>{{ employee_teacher_swap.Employee.Name }} {{ employee_teacher_swap.Employee.Lastname }} {{ employee_teacher_swap.Employee.Mlastname }}</td>
+                                <td>{{ employee_teacher_swap.SchoolOrigin }}</td>
+                                <td>{{ employee_teacher_swap.SchoolDestination }}</td>
+                                <td>{{ employee_teacher_swap.InvoiceNumber }}</td>
+                                <td>{{ employee_teacher_swap.Status }}</td>
+                                <td>{{ employee_teacher_swap.Active ? 'Activo' : 'Inactivo' }}</td>
+                                <td>
+                                    <div class="dropdown">
+                                        <a class="btn btn-outline-primary dropdown-toggle" href="#" role="button"
+                                           data-toggle="dropdown">
+                                            <i class="fa fa-ellipsis-h"></i>
+                                        </a>
+                                        <div class="dropdown-menu dropdown-menu-right">
+                                            {% for app in apps %}
+                                                {% if app.applicationName == "Permutas Docentes Detalle" %}
+                                                    <a class="dropdown-item"
+                                                       href="{{ path('app_employee_teacher_swap_show', {'id': employee_teacher_swap.id}) }}"><i
+                                                                class="fa fa-eye"></i> Ver</a>
+                                                {% endif %}
+                                            {% endfor %}
+                                            {% for app in apps %}
+                                                {% if app.applicationName == "Permutas Docentes Editar" %}
+                                                    <a class="dropdown-item"
+                                                       href="{{ path('app_employee_teacher_swap_edit', {'id': employee_teacher_swap.id}) }}"><i
+                                                                class="fa fa-pencil"></i> Editar</a>
+                                                {% endif %}
+                                            {% endfor %}
+                                            {% for app in apps %}
+                                                {% if app.applicationName == "Permutas Docentes Eliminar" %}
+                                                    {{ include('employee_teacher_swap/_delete_form.html.twig') }}
+                                                {% endif %}
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="5">No se encontraron registros.</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Confirmation modal -->
+
+    <div class="modal fade" id="confirmation-modal" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-body text-center font-18">
+                    <h4 class="padding-top-30 mb-30 weight-500">Complete los siguientes datos</h4>
+                    <div class="form-group">
+                        <div class="col-sm-11">
+                            <div id="loader"></div>
+                        </div>
+                        <label>Escuela destino</label>
+                        <select id="schoolSelect" class="custom-select2 form-control" name="state"
+                                style="width: 100%; height: 38px;">
+                            {% for school in schools %}
+                                <option value="{{ school.id }}">{{ school.Name }}</option>
+                            {% endfor %}
+                        </select>
+                        <label>Fecha deseada</label>
+                        <input id="swapDesiredStartDate" name="swapDesiredStartDate" type="date" class="form-control"
+                               placeholder="Seleccione una fecha">
+                        <label>Comentarios</label>
+                        <textarea id="swapCommentary" name="swapCommentary" class="form-control"></textarea>
+                    </div>
+                    <div class="padding-bottom-30 row" style="max-width: 170px; margin: 0 auto;">
+                        <div class="col-6">
+                            <button id="close-modal" type="button"
+                                    class="btn btn-secondary border-radius-100 btn-block confirmation-btn"
+                                    data-dismiss="modal"><i class="fa fa-times"></i></button>
+                            Cancelar
+                        </div>
+                        <div class="col-6">
+                            <button id="generate-contract" onclick="generateSwap()" type="button"
+                                    class="btn btn-primary border-radius-100 btn-block confirmation-btn"><i
+                                        class="fa fa-check"></i></button>
+                            Solicitar
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById("loader").style.display = "none";
+
+        function generateSwap() {
+            document.getElementById("loader").style.display = "block";
+            const schoolId = document.getElementById("schoolSelect").value;
+            const swapDesiredStartDate = document.getElementById("swapDesiredStartDate").value;
+            const swapCommentary = document.getElementById("swapCommentary").value;
+
+            document.getElementById("loader").style.display = "block";
+            $.ajax({
+                type: "POST",
+                url: "{{ path('app_employee_teacher_swap_new') }}",
+                data: {
+                    schoolId: schoolId,
+                    swapDesiredStartDate: swapDesiredStartDate,
+                    swapCommentary: swapCommentary,
+                },
+            }).done(function (data) {
+                if (data.result === 'Ok') {
+                    document.getElementById("loader").style.display = "none";
+                    document.getElementById("close-modal").click();
+                    document.getElementById("success-message-alert").innerText = "¡Enhorabuena! Se ha solicitado la permuta satisfactoriamente con el folio: " + data.invoice_number;
+                    document.getElementById("success-contract-alert").style.display = "block";
+                    createTimer();
+                } else {
+                    document.getElementById("close-modal").click();
+                    document.getElementById("error-contract-alert").style.display = "block";
+                }
+            }).fail(function (xhr, status, error) {
+                document.getElementById("close-modal").click();
+                document.getElementById("error-contract-alert").style.display = "block";
+                var err = eval("(" + xhr.responseText + ")");
+                console.log(err.Message);
+            });
+        }
+
+        function startTimer(duration, display) {
+            var timer = duration, minutes, seconds;
+            setInterval(function () {
+                minutes = parseInt(timer / 60, 10);
+                seconds = parseInt(timer % 60, 10);
+
+                minutes = minutes < 10 ? "0" + minutes : minutes;
+                seconds = seconds < 10 ? "0" + seconds : seconds;
+
+                display.textContent = minutes + ":" + seconds;
+
+                if (--timer < 0) {
+                    timer = duration;
+                    location.reload();
+                }
+            }, 1000);
+        }
+
+        function createTimer() {
+            document.getElementById("divTimer").style.display = "block";
+            var sevenSeconds = 7,
+                display = document.querySelector('#time');
+            startTimer(sevenSeconds, display);
+        }
+    </script>
+{% endblock %}

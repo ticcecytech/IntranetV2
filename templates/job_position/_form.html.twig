@@ -1,0 +1,102 @@
+{{ form_start(form) }}
+<div class="pd-ltr-20 customscroll customscroll-10-p height-100-p xs-pd-20-10">
+    <div class="pd-20 bg-white border-radius-4 box-shadow mb-30">
+        <div class="clearfix">
+            <div class="pull-left">
+                <h4 class="text-blue">Puestos</h4>
+                <nav aria-label="breadcrumb" role="navigation">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{{ path('app_job_position_index') }}">Puestos</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">{{ action_label|default('') }}</li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4 col-sm-12">
+                <div class="form-group">
+                    {{ form_label(form.Name, 'Nombre', { 'attr': {'class': 'form-control'} }) }}
+                    {{ form_widget(form.Name, { 'attr': {'class': 'form-control'} }) }}
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-12">
+                <div class="form-group">
+                    {{ form_label(form.Type, 'Tipo', { 'attr': {'class': 'form-control'} }) }}
+                    {{ form_widget(form.Type, { 'attr': {'class': 'form-control', 'onchange': 'checkType(this.value)'} }) }}
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-12">
+                <div class="form-group">
+                    {{ form_label(form.JobPositionDepends, 'Depende de', { 'attr': {'class': 'form-control'} }) }}
+                    {{ form_widget(form.JobPositionDepends, { 'attr': {'class': 'custom-select2', 'style': 'width: 100%'} }) }}
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-12">
+                <div class="form-group">
+                    {{ form_label(form.Active, 'Activo', { 'attr': {'class': 'form-control'} }) }}
+                    <center>
+                        <div class="checkbox mb-3">
+                            <label>
+                                {{ form_widget(form.Active) }}
+                            </label>
+                        </div>
+                    </center>
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-12">
+                <div class="form-group">
+                    {{ form_label(form.EconomicZone, 'Zona Económica', { 'attr': {'class': 'form-control'} }) }}
+                    {{ form_widget(form.EconomicZone, { 'attr': {'class': 'form-control'} }) }}
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-12">
+                <div class="form-group">
+                    {{ form_label(form.SalaryLevel, 'Nível salarial', { 'attr': {'class': 'form-control'} }) }}
+                    {{ form_widget(form.SalaryLevel, { 'attr': {'class': 'form-control'} }) }}
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-12" id="stallsDiv">
+                <div class="form-group">
+                    {{ form_label(form.NumberOfStalls, 'Número de plazas', { 'attr': {'class': 'form-control'} }) }}
+                    {{ form_widget(form.NumberOfStalls, { 'attr': {'class': 'form-control'} }) }}
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-12" id="hoursDiv" style="display: none">
+                <div class="form-group">
+                    {{ form_label(form.Hours, 'Número de horas', { 'attr': {'class': 'form-control'} }) }}
+                    {{ form_widget(form.Hours, { 'attr': {'class': 'form-control'} }) }}
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-12">
+                <div class="form-group">
+                    {{ form_label(form.Salary, 'Sueldo', { 'attr': {'class': 'form-control'} }) }}
+                    {{ form_widget(form.Salary, { 'attr': {'class': 'form-control'} }) }}
+                    {% if form_errors(form.Salary) %}
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <strong>¡Error!</strong> {{ form_errors(form.Salary) }}
+                            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <br/>
+        <div class="clearfix mb-20">
+            <div class="pull-left">
+                <a class="btn btn-warning pull-left" href="{{ path('app_job_position_index') }}"><i
+                            class="fa fa-arrow-left"></i>
+                    Puestos</a>
+            </div>
+            <div class="pull-right">
+                <button class="btn btn-success pull-right">{{ button_label|default('Agregar') }} <i
+                            class="fa fa-save"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="{{ asset('/job_position/form.js') }}"></script>
+{{ form_end(form) }}

@@ -1,0 +1,179 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+    <style>
+        /* Center the loader */
+        #loader {
+            position: relative;
+            left: 65%;
+            top: 50%;
+            z-index: 1;
+            width: 80px;
+            height: 80px;
+            margin: -76px 0 0 -76px;
+            border: 16px solid #f3f3f3;
+            border-radius: 50%;
+            border-top: 16px solid #3498db;
+            -webkit-animation: spin 2s linear infinite;
+            animation: spin 2s linear infinite;
+        }
+
+        @-webkit-keyframes spin {
+            0% {
+                -webkit-transform: rotate(0deg);
+            }
+            100% {
+                -webkit-transform: rotate(360deg);
+            }
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+    </style>
+    <div class="pd-ltr-20 customscroll-10-p height-100-p xs-pd-20-10">
+        <div class="min-height-200px">
+            <!-- Simple Datatable start -->
+            <div class="pd-20 bg-white border-radius-4 box-shadow mb-30">
+                <div class="clearfix mb-20">
+                    <div class="pull-left">
+                        <h5 class="text-blue">Contratos</h5>
+                    </div>
+                </div>
+                <div class="row">
+                    <table class="data-table stripe hover nowrap">
+                        <thead>
+                        <tr>
+                            <th class="table-plus datatable-nosort">Persona</th>
+                            <th>Inicio</th>
+                            <th>Activo</th>
+                            <th>Estatus</th>
+                            <th class="datatable-nosort">Acción</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for contract in contracts %}
+                            <tr>
+                                <td>{{ contract.Employee }}</td>
+                                <td>{{ contract.StartDate ? contract.StartDate|date('Y-m-d H:i:s') : '' }}</td>
+                                {% if contract.Active %}
+                                    <td><span class="badge badge-success">Activo</span></td>
+                                {% else %}
+                                    <td><span class="badge badge-danger">Inactivo</span></td>
+                                {% endif %}
+                                {% if contract.Status == 'En firmas...' %}
+                                    <td><span class="badge badge-warning">En firmas...</span></td>
+                                {% elseif contract.Status == 'Firmado' %}
+                                    <td><span class="badge badge-success">Firmado</span></td>
+                                {% elseif contract.Status == 'Cancelado' %}
+                                    <td><span class="badge badge-danger">Cancelado</span></td>
+                                {% elseif contract.Status == 'Pausado' %}
+                                    <td><span class="badge badge-secondary">Pausado</span></td>
+                                {% else %}
+                                    <td><span class="badge badge-danger">Error</span></td>
+                                {% endif %}
+                                <td>
+                                    <div class="dropdown">
+                                        <a class="btn btn-outline-primary dropdown-toggle" href="#" role="button"
+                                           data-toggle="dropdown">
+                                            <i class="fa fa-ellipsis-h"></i>
+                                        </a>
+                                        <div class="dropdown-menu dropdown-menu-right">
+                                            {% if permissions_methods.checkIfIsInArray(conversion_service.jsonDecode(apps), "Firmar Contratos") %}
+                                                <a href="{{ path('app_contract_detail', {'id': contract.id}) }}"
+                                                   class="dropdown-item">Detalles</a>
+                                                {% set break = true %} {# this is for or in conditional #}
+                                            {% endif %}
+
+                                            {% if permissions_methods.checkIfIsInArray(conversion_service.jsonDecode(apps), "Firmar Contratos") %}
+                                                <a href="#" onclick="setContractId('{{ contract.id }}')"
+                                                   data-toggle="modal" data-target="#signer-modal" type="button"
+                                                   class="dropdown-item">Firmar</a>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="5">No se encontraron registros.</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="signer-modal" tabindex="-1" role="dialog" aria-labelledby="signerModal"
+         aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title" id="signerModal">Ingresar mi firma</h4>
+                    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <div class="col-sm-11">
+                            <div id="loader"></div>
+                        </div>
+                    </div>
+                    <p>Se ingresará su firma al contrato. (<a style="color: #0000ee"
+                                                              href="{{ path('app_signature_download', {'documentName': app.user.SignatureDocument }) }}"
+                                                              target="_blank">Ver mi firma</a>)</p>
+                    <p><strong>Advertencia:</strong> Se agregaran todas las firmas correspondientes a su usuario en este
+                        contrato.</p>
+                </div>
+                <div class="modal-footer">
+                    <button id="close-modal-signer" type="button" class="btn btn-secondary" data-dismiss="modal">
+                        Cerrar
+                    </button>
+                    <button type="button" class="btn btn-primary" onclick="signContract()">Firmar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <button style="display: none" type="button" class="btn mb-20 btn-outline-primary" id="sa-error">Click me</button>
+    <script>
+        var contractId;
+
+        function setContractId(id) {
+            document.getElementById("loader").style.display = "none";
+            this.contractId = id;
+        }
+
+        function signContract() {
+            document.getElementById("loader").style.display = "block";
+            $.ajax({
+                type: "POST",
+                url: "{{ path('app_contracts_sign') }}",
+                data: {
+                    contractId: contractId
+                },
+            }).done(function (data) {
+                if (data.result === 'Ok') {
+                    document.getElementById("loader").style.display = "none";
+                    document.getElementById("close-modal-signer").click();
+                } else {
+                    document.getElementById("close-modal-signer").click();
+                }
+                location.reload();
+            }).fail(function (xhr, status, error) {
+                document.getElementById("close-modal-signer").click();
+                var err = eval("(" + xhr.responseText + ")");
+                console.log(err.Message);
+                document.getElementById("sa-error").click();
+            });
+
+        }
+    </script>
+
+{% endblock %}

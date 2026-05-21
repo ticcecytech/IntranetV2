@@ -1,0 +1,44 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+    <div class="pd-ltr-20 customscroll customscroll-10-p height-100-p xs-pd-20-10">
+        <div class="clearfix">
+            <div class="pull-left">
+                <h4 class="text-blue">Aplicaciones</h4>
+                <nav aria-label="breadcrumb" role="navigation">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{{ path('app_application_index') }}">Aplicaciones</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Información</li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+        <div class="container pd-0">
+            <div class="pricing-table-style2">
+                <div class="row no-gutters">
+                    <div class="col-md-12 col-sm-12">
+                        <div class="card mb-30">
+                            <div class="card-body text-center">
+                                <div class="icon"><img src="{{ asset('/vendors/images/page-icon.svg') }}" alt=""></div>
+                                <h4 class="card-title weight-500 mb-20 text-blue">Aplicación {{ application.Name }}</h4>
+                                <ul class="list-group list-group-flush weight-500 mb-20">
+                                    <li class="list-group-item"><strong>Ruta: </strong>{{ application.Path }}</li>
+                                    <li class="list-group-item"><strong>Icono: </strong>{{ application.Icon }}</li>
+                                    <li class="list-group-item">
+                                        <strong>Activo: </strong>{{ application.Active ? 'Activo' : 'Inactivo' }}</li>
+                                    <li class="list-group-item">
+                                        <strong>Visible: </strong>{{ application.Visible ? 'Activo' : 'Inactivo' }}</li>
+                                    <li class="list-group-item"><strong>Estatus: </strong>{{ application.Status }}</li>
+                                </ul>
+                                <a href="{{ path('app_application_index') }}" class="btn btn-warning pull-left"><i
+                                            class="fa fa-arrow-left"></i> Aplicaciones</a>
+                                <a href="{{ path('app_application_edit', {'id': application.id }) }}"
+                                   class="btn btn-primary pull-right"><i class="fa fa-edit"></i> Editar</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

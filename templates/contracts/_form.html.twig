@@ -1,0 +1,285 @@
+<script src="http://code.jquery.com/jquery-latest.js"></script>
+
+{{ form_start(form) }}
+<style>
+    /* Center the loader */
+    #loader {
+        position: relative;
+        left: 65%;
+        top: 50%;
+        z-index: 1;
+        width: 80px;
+        height: 80px;
+        margin: -76px 0 0 -76px;
+        border: 16px solid #f3f3f3;
+        border-radius: 50%;
+        border-top: 16px solid #3498db;
+        -webkit-animation: spin 2s linear infinite;
+        animation: spin 2s linear infinite;
+    }
+
+    @-webkit-keyframes spin {
+        0% {
+            -webkit-transform: rotate(0deg);
+        }
+        100% {
+            -webkit-transform: rotate(360deg);
+        }
+    }
+
+    @keyframes spin {
+        0% {
+            transform: rotate(0deg);
+        }
+        100% {
+            transform: rotate(360deg);
+        }
+    }
+
+</style>
+<div class="pd-ltr-20 customscroll customscroll-10-p height-100-p xs-pd-20-10">
+    <div class="pd-20 bg-white border-radius-4 box-shadow mb-30">
+        <div class="clearfix">
+            <div class="pull-left">
+                <h4 class="text-blue">Contratos</h4>
+                <nav aria-label="breadcrumb" role="navigation">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{{ path('app_contracts_index') }}">Contratos</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">{{ action_label|default('') }}</li>
+                    </ol>
+                </nav>
+            </div>
+            <div class="pull-right">
+                <a href="#" data-toggle="modal" data-target="#commentary-modal" type="button" class="btn btn-info">Agregar un comentario</a>
+                <a href="{{ path('app_generate_employee_contract_for_download', {'contractId': contract.id }) }}" type="button" class="btn btn-danger"><i class="fa fa-download"></i></a>
+            </div>
+        </div>
+        {% for flash_alert in app.flashes('flash_alert') %}
+            <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                <strong>¡Advertencia!</strong> {{ flash_alert }}
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+        {% endfor %}
+        <div class="row">
+            <div class="col-md-4 col-sm-12">
+                <div class="form-group">
+                    {{ form_label(form.Status, 'Estatus', { 'attr': {'class': 'form-control'} }) }}
+                    {{ form_widget(form.Status, { 'attr': {'class': 'form-control'} }) }}
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-12">
+                <div class="form-group">
+                    {{ form_label(form.Active, 'Activo', { 'attr': {'class': 'form-control'} }) }}
+                    <center>
+                        <div class="checkbox mb-3">
+                            <label>
+                                {{ form_widget(form.Active) }}
+                            </label>
+                        </div>
+                    </center>
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-12">
+                <div class="form-group">
+                    <label for="contractCatalog">Tipo de contrato</label>
+                    <input value="{{ contract.ContractCatalog }}"
+                           type="text" id="contractCatalog"
+                           class="form-control"
+                           name="contractCatalog"
+                           disabled/>
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-12">
+                <div class="form-group">
+                    {{ form_label(form.CurrentSigner, 'Firmante Actual', { 'attr': {'class': 'form-control'} }) }}
+                    {{ form_widget(form.CurrentSigner, { 'attr': {'class': 'form-control'} }) }}
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-12">
+                <div class="form-group">
+                    <label for="employee">Empleado</label>
+                    <input value="{{ contract.Employee }}"
+                           type="text" id="employee"
+                           class="form-control"
+                           name="employee"
+                           disabled/>
+                </div>
+            </div>
+            {% if contract.TeacherDisciplinaryField != '' and contract.TeacherDisciplinaryField != null %}
+                <div class="col-md-4 col-sm-12">
+                    <div class="form-group">
+                        <label for="teacherDisciplinaryField">Campo Disciplinario</label>
+                        <input value="{{ contract.TeacherDisciplinaryField }}"
+                               type="text" id="teacherDisciplinaryField"
+                               class="form-control"
+                               name="teacherDisciplinaryField"
+                               disabled/>
+                    </div>
+                </div>
+            {% endif %}
+            {% if contract.TeacherPositions != '' and contract.TeacherPositions != null %}
+                <div class="col-md-12 col-sm-12">
+                    <div class="form-group">
+                        <h5>Plazas</h5>
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                <tr>
+                                    <th scope="col">Plaza</th>
+                                    <th scope="col">Horas</th>
+                                    <th scope="col">Sueldo (H/S/M)</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                {% for item in teacher_positions %}
+                                    <tr>
+                                        <th scope="row">{{ item.position_name }}</th>
+                                        <th scope="row">{{ item.quantity_hours }}</th>
+                                        <th scope="row">${{ item.hourly_wage }}</th>
+                                    </tr>
+                                {% endfor %}
+
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+
+            <div class="col-md-6 col-sm-12">
+                <div class="form-group">
+                    <div class="timeline-month">
+                        <h5>Comentarios</h5>
+                    </div>
+                    <div class="profile-timeline text-left">
+                        <div class="profile-timeline-list">
+                            <ul id="comentaries_div">
+                                {{ render_hinclude(controller('App\\Controller\\ContractsController::getCommentariesContractDetail', {'id': contract.id}),
+                                    {
+                                        default: "Cargando...",
+                                        attributes: {evaljs: 'true'}
+                                    }
+                                ) }}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-sm-12">
+                <div class="form-group">
+                    <h5>Firmantes</h5>
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                            <tr>
+                                <th scope="col">Responsable</th>
+                                <th scope="col">Firma</th>
+                                <th scope="col">Fecha</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            {% for item in contract.Signers %}
+                                <tr>
+                                    <th scope="row">{{ item.employee }}</th>
+                                    {% if item.signed == 'true' %}
+                                        <th scope="row">
+                                            <center><i style='color:green' class='fa fa-check'></i></center>
+                                        </th>
+                                    {% else %}
+                                        <th scope="row">
+                                            <center><i style='color:red' class='fa fa-close'></i></center>
+                                        </th>
+                                    {% endif %}
+                                    <th scope="row">{{ item.signed_datetime ? item.signed_datetime|date('Y-m-d H:i:s') : '' }}</th>
+                                </tr>
+                            {% endfor %}
+
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        <br/>
+        <div class="clearfix mb-20">
+            <div class="pull-left">
+                <a class="btn btn-warning pull-left" href="{{ path('app_contracts_index') }}"><i
+                            class="fa fa-arrow-left"></i>
+                    Contratos</a>
+            </div>
+            <div class="pull-right">
+                <button class="btn btn-success pull-right">{{ button_label|default('Agregar') }} <i
+                            class="fa fa-save"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="commentary-modal" tabindex="-1" role="dialog" aria-labelledby="commentaryModal"
+     aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="commentaryModal">Hacer un comentario</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <div class="col-sm-11">
+                        <div id="loader"></div>
+                    </div>
+                </div>
+                <label>Comentario</label>
+                <textarea id="commentary" name="commentary" class="form-control"></textarea>
+            </div>
+            <div class="modal-footer">
+                <button id="close-modal-commentary" type="button" class="btn btn-secondary" data-dismiss="modal">
+                    Cerrar
+                </button>
+                <button type="button" class="btn btn-primary" onclick="addCommentary()">Agregar</button>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    document.getElementById("loader").style.display = "none";
+
+    $(document).ready(function() {
+        setInterval( function(){
+            $('#comentaries_div').load("/intranet/contracts/get/commentaries/contract/detail/" + '{{ contract.id }}');//actualizas el div automaticamente
+        }, 2000 );
+    });
+
+    function addCommentary() {
+        const commentaryContent = document.getElementById("commentary").value;
+        document.getElementById("loader").style.display = "block";
+        $.ajax({
+            type: "POST",
+            url: "{{ path('app_contracts_add_commentary') }}",
+            data: {
+                contractId: '{{ contract.id }}',
+                commentaryContent: commentaryContent
+            },
+        }).done(function (data) {
+            if (data.result === 'Ok') {
+                document.getElementById("loader").style.display = "none";
+                document.getElementById("commentary").value = "";
+                document.getElementById("close-modal-commentary").click();
+                document.getElementById("success-commentary-alert").style.display = "block";
+                createTimer();
+            } else {
+                document.getElementById("close-modal-commentary").click();
+                document.getElementById("error-commentary-alert").style.display = "block";
+            }
+        }).fail(function (xhr, status, error) {
+            document.getElementById("close-modal-commentary").click();
+            document.getElementById("error-commentary-alert").style.display = "block";
+            var err = eval("(" + xhr.responseText + ")");
+            console.log(err.Message);
+        });
+    }
+</script>
+{{ form_end(form) }}

@@ -1,0 +1,72 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+    <div class="pd-ltr-20 customscroll-10-p height-100-p xs-pd-20-10">
+        <div class="min-height-200px">
+            <!-- Simple Datatable start -->
+            <div class="pd-20 bg-white border-radius-4 box-shadow mb-30">
+                <div class="clearfix mb-20">
+                    <div class="pull-left">
+                        <h5 class="text-blue">Módulos</h5>
+                    </div>
+                    <div class="pull-right">
+                        {% if permissions_methods.checkIfIsInArray(conversion_service.jsonDecode(apps), "Módulos Agregar") %}
+                            <a class="btn btn-primary pull-right" href="{{ path('app_module_new') }}">Nuevo <i
+                                        class="fa fa-plus"></i></a>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="row">
+                    <table class="data-table stripe hover nowrap">
+                        <thead>
+                        <tr>
+                            <th class="table-plus datatable-nosort">Nombre</th>
+                            <th>Icono</th>
+                            <th>Activo</th>
+                            <th>Estatus</th>
+                            <th class="datatable-nosort">Acción</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for module in modules %}
+                            <tr>
+                                <td>{{ module.Name }}</td>
+                                <td>{{ module.Icon }}</td>
+                                <td>{{ module.Active ? 'Activo' : 'Inactivo' }}</td>
+                                <td>{{ module.Status }}</td>
+                                <td>
+                                    <div class="dropdown">
+                                        <a class="btn btn-outline-primary dropdown-toggle" href="#" role="button"
+                                           data-toggle="dropdown">
+                                            <i class="fa fa-ellipsis-h"></i>
+                                        </a>
+                                        <div class="dropdown-menu dropdown-menu-right">
+                                            {% if permissions_methods.checkIfIsInArray(conversion_service.jsonDecode(apps), "Módulos Detalle") %}
+                                                <a class="dropdown-item"
+                                                   href="{{ path('app_module_show', {'id': module.id}) }}"><i
+                                                            class="fa fa-eye"></i> Ver</a>
+                                            {% endif %}
+                                            {% if permissions_methods.checkIfIsInArray(conversion_service.jsonDecode(apps), "Módulos Editar") %}
+                                                <a class="dropdown-item"
+                                                   href="{{ path('app_module_edit', {'id': module.id}) }}"><i
+                                                            class="fa fa-pencil"></i> Editar</a>
+                                            {% endif %}
+                                            {% if permissions_methods.checkIfIsInArray(conversion_service.jsonDecode(apps), "Módulos Eliminar") %}
+                                                {{ include('module/_delete_form.html.twig') }}
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="5">No se encontraron registros.</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}EmployeeTeacherSwapCommentary index{% endblock %}
+
+{% block body %}
+    <h1>EmployeeTeacherSwapCommentary index</h1>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Id</th>
+                <th>Content</th>
+                <th>PostDate</th>
+                <th>actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for employee_teacher_swap_commentary in employee_teacher_swap_commentaries %}
+            <tr>
+                <td>{{ employee_teacher_swap_commentary.id }}</td>
+                <td>{{ employee_teacher_swap_commentary.Content }}</td>
+                <td>{{ employee_teacher_swap_commentary.PostDate ? employee_teacher_swap_commentary.PostDate|date('Y-m-d') : '' }}</td>
+                <td>
+                    <a href="{{ path('app_employee_teacher_swap_commentary_show', {'id': employee_teacher_swap_commentary.id}) }}">show</a>
+                    <a href="{{ path('app_employee_teacher_swap_commentary_edit', {'id': employee_teacher_swap_commentary.id}) }}">edit</a>
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="4">no records found</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <a href="{{ path('app_employee_teacher_swap_commentary_new') }}">Create new</a>
+{% endblock %}

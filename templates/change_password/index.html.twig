@@ -1,0 +1,540 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+
+    <style>
+        /* Center the loader */
+        #loader {
+            position: relative;
+            left: 65%;
+            top: 50%;
+            z-index: 1;
+            width: 80px;
+            height: 80px;
+            margin: -76px 0 0 -76px;
+            border: 16px solid #f3f3f3;
+            border-radius: 50%;
+            border-top: 16px solid #3498db;
+            -webkit-animation: spin 2s linear infinite;
+            animation: spin 2s linear infinite;
+        }
+
+        @-webkit-keyframes spin {
+            0% {
+                -webkit-transform: rotate(0deg);
+            }
+            100% {
+                -webkit-transform: rotate(360deg);
+            }
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+    </style>
+    <div class="col-lg-12 col-md-12 col-sm-12 mb-30">
+        <div class="pd-20 bg-white border-radius-4 box-shadow">
+            <h5 class="weight-500 mb-20">Mi información</h5>
+            <div class="tab">
+                <div class="row clearfix">
+                    <div class="col-md-3 col-sm-12">
+                        <ul class="nav flex-column vtabs nav-tabs customtab" role="tablist">
+                            <li class="nav-item">
+                                <a class="nav-link active" data-toggle="tab" href="#user" role="tab"
+                                   aria-selected="true">Usuario</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" data-toggle="tab" href="#signatures" role="tab"
+                                   aria-selected="false">Firmas</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" data-toggle="tab" href="#employee" role="tab" aria-selected="false">Empleado</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" data-toggle="tab" href="#contracts" role="tab"
+                                   aria-selected="false">Mis contratos</a>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="col-md-9 col-sm-12">
+                        <div class="tab-content">
+                            <div class="tab-pane fade show active" id="user" role="tabpanel">
+                                <div class="pd-20">
+                                    {{ form_start(changePasswordForm) }}
+                                    <div id="success-contract-alert" style="display: none"
+                                         class="alert alert-success alert-dismissible fade show" role="alert">
+                                        <strong>¡Enhorabuena!</strong> Se ha firmado el contrato
+                                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                            <span aria-hidden="true">&times;</span>
+                                        </button>
+                                    </div>
+                                    <div id="error-contract-alert" style="display: none"
+                                         class="alert alert-danger alert-dismissible fade show" role="alert">
+                                        <strong>¡Error!</strong> Ha ocurrido un error al firmar el contrato.
+                                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                            <span aria-hidden="true">&times;</span>
+                                        </button>
+                                    </div>
+                                    {% for change_password_success in app.flashes('change_password_success') %}
+                                        <div class="alert alert-success alert-dismissible fade show"
+                                             role="alert">
+                                            <strong>¡Notificación!</strong> {{ change_password_success }}
+                                            <button type="button" class="close" data-dismiss="alert"
+                                                    aria-label="Close">
+                                                <span aria-hidden="true">&times;</span>
+                                            </button>
+                                        </div>
+                                    {% endfor %}
+                                    {% for change_password_error in app.flashes('change_password_error') %}
+                                        <div class="alert alert-danger alert-dismissible fade show"
+                                             role="alert">
+                                            <strong>¡Error!</strong> {{ change_password_error }}
+                                            <button type="button" class="close" data-dismiss="alert"
+                                                    aria-label="Close">
+                                                <span aria-hidden="true">&times;</span>
+                                            </button>
+                                        </div>
+                                    {% endfor %}
+                                    {% if form_errors(changePasswordForm.plainPassword.first) %}
+                                        <div class="alert alert-warning alert-dismissible fade show"
+                                             role="alert">
+                                            <strong>¡Advertencia!</strong> {{ form_errors(changePasswordForm.plainPassword.first) }}
+                                            <button type="button" class="close" data-dismiss="alert"
+                                                    aria-label="Close">
+                                                <span aria-hidden="true">&times;</span>
+                                            </button>
+                                        </div>
+                                    {% endif %}
+                                    <div class="row">
+                                        {% if currentUser != null %}
+                                            <div class="col-md-4 col-sm-12">
+                                                <div class="form-group">
+                                                    <label for="name">Correo Electrónico</label>
+                                                    <input value="{{ currentUser.Email }}" type="text" id="name"
+                                                           class="form-control"
+                                                           name="name"
+                                                           disabled/>
+                                                </div>
+                                            </div>
+                                        {% endif %}
+                                        <div class="col-md-4 col-sm-12">
+                                            <div class="form-group">
+                                                <label for="oldPassword">Contraseña Actual * :</label>
+                                                <input type="password" id="oldPassword" class="form-control"
+                                                       name="oldPassword" required/>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 col-sm-12">
+                                            <div class="form-group">
+                                                {{ form_label(changePasswordForm.plainPassword.first, 'Nueva Contraseña', { 'attr': {'class': 'form-control'} }) }}
+                                                {{ form_widget(changePasswordForm.plainPassword.first, { 'attr': {'class': 'form-control'} }) }}
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4 col-sm-12">
+                                            <div class="form-group">
+                                                {{ form_label(changePasswordForm.plainPassword.second, 'Confirmar Contraseña', { 'attr': {'class': 'form-control'} }) }}
+                                                {{ form_widget(changePasswordForm.plainPassword.second, { 'attr': {'class': 'form-control'} }) }}
+                                            </div>
+                                        </div>
+                                        <br/>
+                                    </div>
+                                    <div class="clearfix mb-20">
+                                        <div class="pull-right">
+                                            <button class="btn btn-success pull-right">{{ button_label|default('Guardar') }}
+                                                <i class="fa fa-save"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    {{ form_end(changePasswordForm) }}
+                                </div>
+                            </div>
+                            <div class="tab-pane fade" id="signatures" role="tabpanel">
+                                <div class="pd-20">
+                                    {{ form_start(userSignatureForm) }}
+                                    {% if currentUser.SignatureDocument != null %}
+                                        <div class="form-inline">
+                                            <p>Para ver su firma actual de clic en el siguiente enlace
+                                                <a href="{{ path('app_signature_download', {'documentName': currentUser.SignatureDocument}) }}" target="_blank" style="color: #00b0e8">Firma Actual</a>
+                                            o de clic para hacer firma
+                                                <a href="{{ path('app_create_signature') }}" style="color: #00b0e8">Crear mi firma</a>
+                                            </p>
+                                        </div>
+                                    {% else %}
+                                        <p>No ha inresado ninguna firma de momento.</p>
+                                    {% endif %}
+                                    <div class="col-md-12 col-sm-12">
+                                        <div class="form-group">
+                                            {{ form_label(userSignatureForm.SignatureDocument, 'Cambiar su firma', { 'attr': {'class': 'form-control'} }) }}
+                                            {{ form_widget(userSignatureForm.SignatureDocument, { 'attr': {'class': 'form-control'} }) }}
+                                        </div>
+                                    </div>
+                                    <br/>
+                                    <div class="clearfix mb-20">
+                                        <div class="pull-right">
+                                            <button class="btn btn-success pull-right">{{ button_label|default('Guardar') }}
+                                                <i class="fa fa-save"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    {{ form_end(userSignatureForm) }}
+                                </div>
+                            </div>
+                            <div class="tab-pane fade" id="employee" role="tabpanel">
+                                <div class="pd-20">
+                                    {% if currentEmployee != null %}
+                                        <div class="row">
+                                            <div class="col-md-4 col-sm-12">
+                                                <div class="form-group">
+                                                    <label for="name">Nombre</label>
+                                                    <input value="{{ currentEmployee.Name }}" type="text" id="name"
+                                                           class="form-control"
+                                                           name="name"
+                                                           disabled/>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4 col-sm-12">
+                                                <div class="form-group">
+                                                    <label for="lastname">Paterno</label>
+                                                    <input value="{{ currentEmployee.Lastname }}" type="text"
+                                                           id="lastname"
+                                                           class="form-control"
+                                                           name="lastname"
+                                                           disabled/>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4 col-sm-12">
+                                                <div class="form-group">
+                                                    <label for="mlastname">Materno</label>
+                                                    <input value="{{ currentEmployee.Mlastname }}" type="text"
+                                                           id="mlastnname"
+                                                           class="form-control"
+                                                           name="mlastname"
+                                                           disabled/>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4 col-sm-12">
+                                                <div class="form-group">
+                                                    <label for="name">Nombre</label>
+                                                    <input value="{{ currentEmployee.Name }}" type="text" id="name"
+                                                           class="form-control"
+                                                           name="name"
+                                                           disabled/>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4 col-sm-12">
+                                                <div class="form-group">
+                                                    <label for="curp">CURP</label>
+                                                    <input value="{{ currentEmployee.Curp }}" type="text" id="curp"
+                                                           class="form-control"
+                                                           name="curp"
+                                                           disabled/>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4 col-sm-12">
+                                                <div class="form-group">
+                                                    <label for="admission-date">Fecha de ingreso</label>
+                                                    <input value="{{ currentEmployee.AdmissionDate ? currentEmployee.AdmissionDate|date('Y-m-d') : '' }}"
+                                                           type="text" id="admission-date"
+                                                           class="form-control"
+                                                           name="admission-date"
+                                                           disabled/>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4 col-sm-12">
+                                                <div class="form-group">
+                                                    <label for="employee-number">Número de Empleado</label>
+                                                    <input value="{{ currentEmployee.EmployeeNumber }}" type="text"
+                                                           id="employee-number"
+                                                           class="form-control"
+                                                           name="employee-number"
+                                                           disabled/>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4 col-sm-12">
+                                                <div class="form-group">
+                                                    <label for="birthdate">Fecha de nacimiento</label>
+                                                    <input value="{{ currentEmployee.Birthdate ? currentEmployee.Birthdate|date('Y-m-d') : '' }}"
+                                                           type="text" id="birthdate"
+                                                           class="form-control"
+                                                           name="birthdate"
+                                                           disabled/>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    {% else %}
+                                        <h3>No se ha encontrado información al respecto de ti como empleado.</h3>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="tab-pane fade" id="contracts" role="tabpanel">
+                                <div class="pd-20">
+                                    <div id="error-contract-alert" style="display: none"
+                                         class="alert alert-danger alert-dismissible fade show" role="alert">
+                                        <strong>¡Error!</strong> Ha ocurrido un error al cargar la información del
+                                        contrato.
+                                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                            <span aria-hidden="true">&times;</span>
+                                        </button>
+                                    </div>
+                                    <div class="row">
+                                        <table class="data-table stripe hover nowrap table-responsive">
+                                            <thead>
+                                            <tr>
+                                                <th class="table-plus datatable-nosort">Contrato</th>
+                                                <th>Inicio</th>
+                                                <th>Activo</th>
+                                                <th>Estatus</th>
+                                                <th>Firmar</th>
+                                                <th>Documento</th>
+                                                <th class="datatable-nosort">Progreso</th>
+                                            </tr>
+                                            </thead>
+                                            <tbody>
+                                            {% for contract in contracts %}
+                                                <tr>
+                                                    <td>{{ contract.ContractCatalog }}</td>
+                                                    <td>{{ contract.StartDate ? contract.StartDate|date('Y-m-d H:i:s') : 'Sin información' }}</td>
+
+                                                    {% if contract.Active %}
+                                                        <td><span class="badge badge-primary">Activo</span></td>
+                                                    {% else %}
+                                                        <td><span class="badge badge-danger">Inactivo</span></td>
+                                                    {% endif %}
+
+                                                    {% if contract.Status == 'En firmas...' %}
+                                                        <td><span class="badge badge-warning">En firmas...</span></td>
+                                                    {% elseif contract.Status == 'Firmado' %}
+                                                        <td><span class="badge badge-success">Firmado</span></td>
+                                                    {% elseif contract.Status == 'Cancelado' %}
+                                                        <td><span class="badge badge-danger">Cancelado</span></td>
+                                                    {% elseif contract.Status == 'Pausado' %}
+                                                        <td><span class="badge badge-secondary">Pausado</span></td>
+                                                    {% else %}
+                                                        <td><span class="badge badge-danger">Error</span></td>
+                                                    {% endif %}
+
+                                                    <td>
+                                                        {% if contract.CurrentSigner.id == currentUser.id %}
+                                                        <button class="btn btn-info" onclick="setContractId('{{ contract.id }}')"
+                                                                data-toggle="modal" data-target="#signer-modal"><span
+                                                                    class="icon-copy ti-slice"></span></button>
+                                                        {% else %}
+                                                            <p><strong>N/A</strong></p>
+                                                        {% endif %}
+                                                    </td>
+
+                                                    <td>
+                                                        <a class="btn btn-success" href="{{ path('app_generate_employee_contract_for_download', {'contractId': contract.id }) }}">
+                                                            <span class="fa fa-download"></span>
+                                                        </a>
+                                                    </td>
+
+                                                    <td>
+                                                        <button onclick="getContractDetail('{{ contract.id }}')"
+                                                                data-toggle="modal" data-target="#detail-contract-modal"
+                                                                type="button" class="btn btn-secondary"><i
+                                                                    class="fa fa-eye"></i></button>
+                                                    </td>
+
+                                                </tr>
+                                            {% else %}
+                                                <tr>
+                                                    <td colspan="6">No se encontraron registros.</td>
+                                                </tr>
+                                            {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade bs-example-modal-lg" id="detail-contract-modal" tabindex="-1" role="dialog"
+         aria-labelledby="detailContractModal"
+         aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title" id="detailContractModal">Proceso de contrato</h4>
+                    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <div class="col-sm-10">
+                            <div id="loader"></div>
+                        </div>
+                    </div>
+                    <div class="col-lg-12 col-md-12 col-sm-12 mb-30">
+                        <div class="bg-white pd-30 box-shadow border-radius-5 height-100-p">
+                            <div class="progress-box text-center">
+                                <input type="text" class="knob dial2" value="0" data-width="120" data-height="120"
+                                       data-thickness="0.05" data-fgColor="#41ccba" readonly>
+                                <h5 class="text-light-green padding-top-10 weight-500">Progreso de las firmas</h5>
+                                <span class="font-14" id="percent-signed"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="contract_signers"></div>
+                    <div class="tab-content">
+                        <!-- Timeline Tab start -->
+                        <div class="tab-pane fade show active" id="timeline" role="tabpanel">
+                            <div class="pd-20">
+                                <div class="profile-timeline">
+                                    <div class="timeline-month">
+                                        <h5>Comentarios</h5>
+                                    </div>
+                                    <div class="profile-timeline-list">
+                                        <ul>
+                                            <div id="contract_commentaries"></div>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button id="close-modal" type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="signer-modal" tabindex="-1" role="dialog" aria-labelledby="signerModal"
+         aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title" id="signerModal">Ingresar mi firma</h4>
+                    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+                </div>
+                <div class="modal-body">
+                    <p>Se ingresará su firma al contrato. (<a style="color: #0000ee"
+                                                              href="{{ path('app_signature_download', {'documentName': currentUser.SignatureDocument}) }}"
+                                                              target="_blank">Ver mi firma</a>)</p>
+                    <p><strong>Advertencia:</strong> Se agregaran todas las firmas correspondientes a su usuario en este
+                        contrato.</p>
+                </div>
+                <div class="modal-footer">
+                    <button id="close-modal-signer" type="button" class="btn btn-secondary" data-dismiss="modal">
+                        Cerrar
+                    </button>
+                    <button type="button" class="btn btn-primary" onclick="signContract()">Firmar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        var contractId;
+        document.getElementById("loader").style.display = "none";
+
+        function setContractId(id) {
+            this.contractId = id;
+        }
+
+        function signContract() {
+            document.getElementById("loader").style.display = "block";
+            $.ajax({
+                type: "POST",
+                url: "{{ path('app_contracts_sign') }}",
+                data: {
+                    contractId: contractId
+                },
+            }).done(function (data) {
+                if (data.result === 'Ok') {
+                    document.getElementById("loader").style.display = "none";
+                    document.getElementById("close-modal-signer").click();
+                    document.getElementById("success-contract-alert").style.display = "block";
+                    location.reload();
+                } else {
+                    document.getElementById("close-modal-signer").click();
+                    document.getElementById("error-contract-alert").style.display = "block";
+                }
+            }).fail(function (xhr, status, error) {
+                document.getElementById("close-modal-signer").click();
+                document.getElementById("error-contract-alert").style.display = "block";
+                var err = eval("(" + xhr.responseText + ")");
+                console.log(err.Message);
+            });
+        }
+
+        function getContractDetail(contractId) {
+            const currentPath = window.location.hostname;
+            document.getElementById("loader").style.display = "block";
+            $.ajax({
+                type: "GET",
+                url: "http://" + currentPath + ":8000/intranet/contracts/" + contractId,
+                data: {
+                    contractId: contractId
+                },
+            }).done(function (data) {
+                console.log(data);
+                if (data.status === 'Ok') {
+                    document.getElementById("loader").style.display = "none";
+                    $(".dial2").knob();
+                    $({animatedVal: 0}).animate({animatedVal: (data.total_percent)}, {
+                        duration: 2500,
+                        easing: "swing",
+                        step: function () {
+                            $(".dial2").val(Math.ceil(this.animatedVal)).trigger("change");
+                        }
+                    });
+                    document.getElementById("percent-signed").innerText = data.total_percent + "%";
+                    var signersContent = "";
+                    data.contract_signers.forEach(element => {
+                        signersContent += "<center><h3>" + element.signer_category + "</h3></center>";
+                        signersContent += "<div class='table-responsive'><table class='table table-striped'><thead><tr>";
+                        signersContent += "<th scope='col'>Responsable</th>";
+                        signersContent += "<th scope='col'>Firma</th>";
+                        signersContent += "<th scope='col'>Fecha</th>";
+                        signersContent += "</tr></thead><tbody><tr>";
+                        signersContent += "<th scope='row'>" + element.user + "</th>";
+                        if (element.signed === 'true') {
+                            signersContent += "<td><center><i style='color:green' class='fa fa-check'></i></center></td>";
+                        } else {
+                            signersContent += "<td><center><i style='color:red' class='fa fa-close'></i></center></td>";
+                        }
+                        if (element.signed_datetime !== '') {
+                            signersContent += "<td>" + (element.signed_datetime.date).slice(0, 19) + "</td>";
+                        } else {
+                            signersContent += "<td>Sin Firma</td>";
+                        }
+                        signersContent += "</tr></tbody></table></div>";
+                    });
+                    var commentariesContent = "";
+                    data.contract_commentaries.forEach(element => {
+                        commentariesContent += "<li>";
+                        //commentariesContent += "<div class='date'>" + element.post_date + "<div>";
+                        commentariesContent += "<div class='task-name'><i class='ion-ios-chatboxes'></i>" + element.user + "</div>";
+                        commentariesContent += "<p>" + element.content + "</p>";
+                        commentariesContent += "<div class='task-time'>" + element.post_date + "</div>";
+                        commentariesContent += "</li>";
+
+                    });
+                    $('#contract_signers').html(signersContent);
+                    $('#contract_commentaries').html(commentariesContent);
+                } else {
+                    document.getElementById("close-modal").click();
+                    document.getElementById("error-contract-alert").style.display = "block";
+                }
+            }).fail(function (xhr, status, error) {
+                document.getElementById("close-modal").click();
+                document.getElementById("error-contract-alert").style.display = "block";
+                var err = eval("(" + xhr.responseText + ")");
+                console.log(err.Message);
+            });
+        }
+    </script>
+
+{% endblock %}

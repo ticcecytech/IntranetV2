@@ -1,0 +1,5 @@
+<form method="post" action="{{ path('app_employee_delete', {'id': employee.id}) }}" onsubmit="return confirm('¿Esta seguro que desea eliminar al empleado {{ employee.Name }} {{ employee.Lastname }}?');">
+    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ employee.id) }}">
+    <button class="dropdown-item"><i class="fa fa-trash"></i> Eliminar</button>
+</form>
+

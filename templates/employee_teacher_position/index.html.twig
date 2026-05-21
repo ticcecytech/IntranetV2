@@ -1,0 +1,87 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+    <div class="pd-ltr-20 customscroll customscroll-10-p height-100-p xs-pd-20-10">
+        <div class="min-height-200px">
+            <!-- Simple Datatable start -->
+            <div class="pd-20 bg-white border-radius-4 box-shadow mb-30">
+                {% for flash_alert in app.flashes('flash_alert') %}
+                    <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                        <strong>¡Advertencia!</strong> {{ flash_alert }}
+                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                {% endfor %}
+                <div class="clearfix mb-20">
+                    <div class="pull-left">
+                        <h5 class="text-blue">Plazas Docentes</h5>
+                    </div>
+                    <div class="pull-right">
+                        {% for app in apps %}
+                            {% if app.applicationName == "Plazas Docentes Agregar" %}
+                                <a class="btn btn-primary pull-right"
+                                   href="{{ path('app_employee_teacher_position_new') }}">Nuevo <i
+                                            class="fa fa-plus"></i></a>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="row">
+                    <table class="data-table stripe hover nowrap">
+                        <thead>
+                        <tr>
+                            <th class="table-plus datatable-nosort">Nombre</th>
+                            <th>Tipo</th>
+                            <th>Activo</th>
+                            <th class="datatable-nosort">Acción</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for employee_teacher_position in employee_teacher_positions %}
+                            <tr>
+                                <td>{{ employee_teacher_position.Name }}</td>
+                                <td>{{ employee_teacher_position.Type }}</td>
+                                <td>{{ employee_teacher_position.Active ? 'Activo' : 'Inactivo' }}</td>
+                                <td>
+                                    <div class="dropdown">
+                                        <a class="btn btn-outline-primary dropdown-toggle" href="#" role="button"
+                                           data-toggle="dropdown">
+                                            <i class="fa fa-ellipsis-h"></i>
+                                        </a>
+                                        <div class="dropdown-menu dropdown-menu-right">
+                                            {% for app in apps %}
+                                                {% if app.applicationName == "Plazas Docentes Detalle" %}
+                                                    <a class="dropdown-item"
+                                                       href="{{ path('app_employee_teacher_position_show', {'id': employee_teacher_position.id}) }}"><i
+                                                                class="fa fa-eye"></i> Ver</a>
+                                                {% endif %}
+                                            {% endfor %}
+                                            {% for app in apps %}
+                                                {% if app.applicationName == "Plazas Docentes Editar" %}
+                                                    <a class="dropdown-item"
+                                                       href="{{ path('app_employee_teacher_position_edit', {'id': employee_teacher_position.id}) }}"><i
+                                                                class="fa fa-pencil"></i> Editar</a>
+                                                {% endif %}
+                                            {% endfor %}
+                                            {% for app in apps %}
+                                                {% if app.applicationName == "Plazas Docentes Eliminar" %}
+                                                    {{ include('employee_teacher_position/_delete_form.html.twig') }}
+                                                {% endif %}
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="4">No se encontraron registros.</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

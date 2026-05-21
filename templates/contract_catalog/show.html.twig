@@ -1,0 +1,65 @@
+{% extends 'base.html.twig' %}
+{% block body %}
+    <div class="pd-ltr-20 customscroll customscroll-10-p height-100-p xs-pd-20-10">
+        <div class="clearfix">
+            <div class="pull-left">
+                <h4 class="text-blue">Catálogo Contratos</h4>
+                <nav aria-label="breadcrumb" role="navigation">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{{ path('app_contract_catalog_index') }}">Catálogo Contratos</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Información</li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+        <div class="container pd-0">
+            <div class="pricing-table-style2">
+                <div class="row no-gutters">
+                    <div class="col-md-12 col-sm-12">
+                        <div class="card mb-30">
+                            <div class="card-body text-center">
+                                <h4 class="card-title weight-500 mb-20 text-blue">
+                                    Contrato: {{ contract_catalog.Name }}</h4>
+                                <ul class="list-group list-group-flush weight-500 mb-20">
+                                    <li class="list-group-item"><strong>Tipo: </strong>{{ contract_catalog.Type }}</li>
+                                    <li class="list-group-item"><strong>Estatus: </strong>{{ contract_catalog.Status }}
+                                    </li>
+                                    <li class="list-group-item">
+                                        <strong>Activo: </strong>{{ contract_catalog.Active ? 'Activo' : 'Inactivo' }}
+                                    </li>
+                                    <li class="list-group-item">
+                                        <strong>Contenido: </strong><a href="#" class="btn btn-dark" data-toggle="modal"
+                                                                       data-target="#bd-example-modal-lg" type="button">
+                                            Ver</a></li>
+                                </ul>
+                                <a href="{{ path('app_contract_catalog_index') }}" class="btn btn-warning pull-left"><i
+                                            class="fa fa-arrow-left"></i> Catálogo Contratos</a>
+                                <a href="{{ path('app_contract_catalog_edit', {'id': contract_catalog.id }) }}"
+                                   class="btn btn-primary pull-right"><i class="fa fa-edit"></i> Editar</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade bs-example-modal-lg" id="bd-example-modal-lg" tabindex="-1" role="dialog"
+         aria-labelledby="myLargeModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title" id="myLargeModalLabel">Contenido de contrato</h4>
+                    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+                </div>
+                <div class="modal-body">
+                    {{ contract_catalog.Content | raw }}
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+{% endblock %}
