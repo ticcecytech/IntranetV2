@@ -1,0 +1,12 @@
+twig:
+    default_path: '%kernel.project_dir%/templates'
+    globals:
+        members_photografies: '/documents/upload_files/members/personal_photografies/'
+        conversion_service: '@App\Services\ConversionsService'
+        permissions_methods: '@App\Methods\GetApplicationsByProfileMethod'
+    form_themes:
+        - '@KMSFroalaEditor/Form/froala_widget.html.twig'
+
+when@test:
+    twig:
+        strict_variables: true

@@ -1,0 +1,13 @@
+app_generate_employee_contract:
+  path: /intranet/employee/generate/contract
+  controller: App\Controller\EmployeeController::generate
+  methods: [GET, POST]
+
+app_signer_contracts_index:
+  path: /intranet/contracts/show/signer/pendigs
+  controller: App\Controller\ContractsController::signer
+  methods: [ GET ]
+
+kms_froala_editor:
+  resource: '@KMSFroalaEditorBundle/Resources/config/routing.yml'
+  prefix:   /froalaeditor

@@ -1,0 +1,10 @@
+twig:
+    form_themes:
+        - '@KMSFroalaEditor/Form/froala_widget.html.twig'
+
+kms_froala_editor:
+    tableColors: [ "#FFFFFF", "#FF0000" ]
+    language: es
+    includeCodeMirror: true
+    includeFontAwesome: true
+
